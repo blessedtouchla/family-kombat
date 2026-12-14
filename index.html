@@ -381,6 +381,44 @@ const CHARACTERS = [
     finisher2: { name: 'FLASH FLOOD', type: 'flashFlood', motion: ['D', 'B'], btn: 'HP' },
     ai: { far: ['s1', 's1', 's2', 's6'], mid: ['s2', 's6', 's1', 's5', 's2'], close: ['s2', 's4', 's5', 's2'] },
     antiAir: 's5',  },
+  {
+    id: 'sleep', name: 'SLEEP', tagline: 'Dream Fighter - Pillows, Nightmares & Lullabies',
+    // Trapper. Slower than most of the roster, middling health, small basics. He wins by making you drowsy and then landing
+    // a slow, readable special. Every special can be dodged by jumping or leaving the spot, and the big ones whiff badly.
+    maxHp: 106, walk: 3.0, backWalk: 2.5, jump: 15.4, power: 1.02, scale: 1.0, girth: 1.0, meterGain: 1.25,
+    colors: { skin: '#f1c7a3', cheek: '#f2a0a0', main: '#5470c8', main2: '#7a92e6', pants: '#3d54a8', shoe: '#f4efff', sole: '#c9bff0',
+              hair: '#5b3a2a', hairHi: '#8a5d41', accent: '#ffe27a', glow: '#b9a6ff',
+              cap: '#6a4fd0', capDark: '#4a34a0', trim: '#f5f0ff', pom: '#ffffff', star: '#ffe27a', moon: '#fff0a8',
+              pillow: '#f6f1ff', pillow2: '#cdbfff', teddy: '#b9784a', teddy2: '#dba26e', teddyEar: '#8a5530',
+              night: '#150f3a', dusk: '#3a2a7a', dream: '#7a5cff', claw: '#2a0f3f', claw2: '#5a1a6a', fright: '#ff3b6b',
+              cliff: '#5a4636', cliff2: '#3a2c24', cliffHi: '#8a6d54', grass: '#4a8a4a', peaks: '#2a1f5a', horizon: '#b46bd6', eye: '#2a2040' },
+    moveNames: {
+      stand: { LP: 'Pillow Jab', HP: 'Pillow Bash', LK: 'Slipper Pop', HK: 'Yawn Kick' },
+      crouch: { LP: 'Low Pillow', HP: 'Wake Up', LK: 'Toe Tap', HK: 'Bed Sweep' },
+      air: { LP: 'Air Pillow', HP: 'Pillow Slam', LK: 'Air Slipper', HK: 'Dream Kick' },
+    },
+    specials: {
+      // Pillow Toss: slow projectile, leaves the target drowsy (walks at half speed for about a second and a half).
+      s1: { name: 'Pillow Toss', type: 'projectile', startup: 12, active: 1, recovery: 22, pose: 'throw', sfxStart: 'sl_zzz',
+            proj: { kind: 'pillow', speed: 8.2, dmg: 6, w: 54, h: 42, y: -112, hitstun: 18, kb: 4, slow: 100, sfx: 'sl_whump' },
+            air: { name: 'Pillow Drop', type: 'skydive', startup: 5, active: 0, recovery: 11, pose: 'akick',
+                   vx: 7, vy: 9, dmg: 8, hitstun: 20, kb: 5, kbY: -5, box: { x: -8, y: -110, w: 80, h: 110 } } },
+      // Snooze Slide: a low sliding kick that also leaves the target drowsy.
+      s2: { name: 'Snooze Slide', type: 'rush', startup: 9, active: 14, recovery: 18, pose: 'kick', sfxStart: 'sl_yawn',
+            speed: 8.4, dmg: 8, hitstun: 22, kb: 6, kbY: -3, box: { x: 4, y: -96, w: 86, h: 60 }, fx: 'zzz', drowsy: 120 },
+      // Nightmare on Sleep Street: the street goes dark and four shadow claws march up it. A claw that connects pulls the next one onto you.
+      s5: { name: 'Nightmare on Sleep Street', type: 'slNight', startup: 18, active: 44, recovery: 22, pose: 'cast', sfxStart: 'sl_night',
+            banner: 90, bannerSize: 34, claws: [3.5, 3.5, 4.5, 8], gap: 14, first: 110, step: 105 },
+      // Lucid Dreaming: a portal opens and the stage becomes a cliff. If you are on the ground in the dark patch you fall, then drop back in.
+      s6: { name: 'Lucid Dreaming', type: 'slLucid', startup: 40, active: 1, recovery: 26, pose: 'raise', sfxStart: 'sl_portal',
+            banner: 90, bannerSize: 40, dmg: 20, warnFrames: 16, catchR: 100, fallFrames: 48 },
+    },
+    chains: [{ name: 'Pillow Fight', fx: 'feather', sfx: 'sl_whump' }, { name: 'Slipper Kicks', fx: 'feather', sfx: 'sl_whump' }, { name: 'Sandman Combo', fx: 'feather', sfx: 'sl_zzz' }],
+    // The Sleepwalker: walks in his sleep, cannot be interrupted, grabs whoever he touches on the ground and gives them a dream beating (4 + 4 + 5 + 14).
+    ult: { name: 'THE SLEEPWALKER', type: 'slWalk', startup: 1, active: 130, recovery: 26, pose: 'cast', armor: true, speed: 4.4, maxWalk: 100, hits: [4, 4, 5, 14] },
+    fatality: { name: 'SWEET DREAMS', type: 'sweetDreams' },
+    ai: { far: ['s1', 's1', 's6'], mid: ['s2', 's1', 's5', 's6'], close: ['s2', 's5', 's2'] },
+  },
 ];
 
 /* =====================================================================
@@ -489,7 +527,8 @@ const Sound = {
     if (name.startsWith('ed_')) { edSfx(this, name); return; }
     if (name.startsWith('cl_')) { clSfx(this, name); return; }
     if (name.startsWith('tk_')) { tkSfx(this, name); return; }
-    if (name.startsWith('rn_')) { rnSfx(this, name); return; }    switch (name) {
+    if (name.startsWith('rn_')) { rnSfx(this, name); return; }
+    if (name.startsWith('sl_')) { slSfx(this, name); return; }    switch (name) {
       case 'lp': case 'lk': this.noise(0.07, 0.25, 2200, 'bandpass'); break;
       case 'hp': case 'hk': this.noise(0.14, 0.35, 900, 'bandpass', 0, 300); break;
       case 'hit': this.tone(190, 50, 0.13, 'square', 0.22); this.noise(0.09, 0.4, 1400); break;
@@ -1037,6 +1076,7 @@ function chainBurst(f, opp, c, res) {
     else if (c.fx === 'splash' || c.fx === 'wave' || c.fx === 'storm') spawnParticle({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 28, size: rand(3, 6), color: pick(['#7af0ff', '#3ec8ff', '#bff6ff', '#e8fbff']), grav: 0.25, type: 'blob' });
     else spawnParticle({ x: x + rand(-30, 30), y: y + rand(-50, 50), vx: f.facing * rand(4, 9), vy: rand(-1, 1), life: 12, size: rand(16, 30), color: pick(['#ffffff', '#ffd23f']), type: 'streak' });
   }
+  if (c.fx === 'feather') slFeathers(x, y, 18, 6);
   if (c.fx === 'storm') for (let i = 0; i < 14; i++) spawnParticle({ x: x + rand(-70, 70), y: y - rand(40, 180), vx: rand(-0.6, 0.6), vy: rand(2, 5), life: 30, size: rand(2.5, 5), color: pick(['#7af0ff', '#bff6ff', '#3ec8ff']), grav: 0.35, type: 'blob' });  if (c.fx === 'razor') game.entities.push({ type: 'slash', x1: x - 80, y1: y + 60, x2: x + 80, y2: y - 60, life: 18, max: 18 });
 }
 /** The slot holding this fighter's air special. */
@@ -1168,7 +1208,7 @@ class Fighter {
       def = this.ch.specials[a.slot];
       if (!this.grounded && def.air) { def = def.air; this.airAttacked = true; }   // e.g. Cyclone's Sky Dive
       this.crouching = false;
-      callout(this, def.name, def.banner ? { dur: def.banner, size: 48 } : {});
+      callout(this, def.name, def.banner ? { dur: def.banner, size: def.bannerSize || 48 } : {});
       Sound.play(sfxHook(`sp_${this.ch.id}_${a.slot}`, def.sfxStart || 'whoosh'));
     } else if (a.type === 'ult') {
       def = this.ch.ult; this.meter = 0; this.crouching = false;
@@ -1193,10 +1233,11 @@ class Fighter {
   /** One frame of logic. `inp` is this player's PlayerInput. */
   update(inp) {
     const opp = this.opp, ch = this.ch;
+    if (ch.id === 'sleep') slTick(this);
     if (ch.id === 'editor') { (this.hist || (this.hist = [])).push({ wx: this.x + (game.camX || 0), hp: this.hp }); if (this.hist.length > 60) this.hist.shift(); }
     if (this.held) {   // being flushed by Mierda Man's toilet: the move script drives this fighter
       this.t++;
-      if (this.heldBy && (!this.heldBy.move || this.heldBy.move.def.type !== 'toilet')) releaseHeld(this);
+      if (this.heldBy && (!this.heldBy.move || !['toilet', 'slLucid', 'slWalk'].includes(this.heldBy.move.def.type))) releaseHeld(this);
       return;
     }
     this.t++;
@@ -1401,6 +1442,7 @@ const MOVE_HANDLERS = {
         f.vx = m.hit ? f.vx * 0.6 : f.facing * d.speed;
         // trail effects
         const hx = f.x + f.facing * 40 * f.ch.scale, hy = f.y - 110 * f.ch.scale;
+        if (d.fx === 'zzz' && m.frame % 4 === 0) slZ(hx - f.facing * rand(0, 30), hy + rand(-30, 20), false);
         if (d.fx === 'plasma') spawnParticle({ x: hx, y: hy + rand(-8, 8), vx: -f.facing * rand(1, 3), vy: rand(-1, 1), life: 18, size: rand(4, 9), color: pick(['#38e8ff', '#a0f8ff', '#ffffff']), type: 'glow' });
         if (d.fx === 'data') spawnParticle({ x: hx, y: hy + rand(-20, 20), vx: -f.facing * rand(1, 3), vy: rand(-2, 0), life: 26, size: 14, color: '#39ff88', type: 'digit' });
         if (d.fx === 'toot') spawnParticle({ x: f.x - f.facing * 40 * f.ch.scale, y: f.y - rand(50, 90) * f.ch.scale, vx: -f.facing * rand(2, 5), vy: rand(-1, 1), life: 26, size: rand(10, 20), color: pick(['rgba(140,190,60,0.7)', 'rgba(120,90,40,0.7)']), type: 'smoke' });
@@ -1418,6 +1460,7 @@ const MOVE_HANDLERS = {
               game.flash = Math.max(game.flash, 3); Sound.play('ed_shutter');
               addText('ZOOM!', { x: opp.x, y: opp.y - 175 * opp.ch.scale, size: 26, color: '#ffffff', dur: 34, rise: 0.4 });
             }
+            if (r === 'hit' && d.drowsy) { opp.slow = Math.max(opp.slow, d.drowsy); opp.drowsy = d.drowsy; addText('DROWSY...', { x: opp.x, y: opp.y - 230 * opp.ch.scale, size: 22, color: '#cfc4ff', dur: 50, rise: 0.5 }); }
             if (r === 'hit' && d.drainMeter && opp.meter > 0) {   // Data-Drain also downloads ULT meter
               const take = Math.min(opp.meter, d.drainMeter); opp.meter -= take; f.meter = Math.min(CONFIG.METER_MAX, f.meter + take);
               addText('METER DRAINED', { x: opp.x, y: opp.y - 215 * opp.ch.scale, size: 18, color: '#39ff88', dur: 40, rise: 0.6 });
@@ -1685,7 +1728,7 @@ function applyHit(att, def, h) {
   const dmg = h.dmg * att.ch.power * scaling * (def.pied > 0 ? 1.25 : 1) * (h.plant && att.bloom > 0 ? 1.3 : 1);   // v7: pie = +25%, BLOOM = +30% plant damage
   if (h.plant) cxGrow(att, dmg * 2.6);
   def.hp = Math.max(0, def.hp - dmg);
-  if (def.move && def.move.def.armor && def.hp > 0) {   // super armour (Grok Girl's SINGULARITY): takes the damage but is not interrupted
+  if (def.move && def.move.def.armor && !(def.move.data && def.move.data.noArmor) && def.hp > 0) {   // super armour (Grok Girl's SINGULARITY): takes the damage but is not interrupted
     def.flash = 5; att.meter = Math.min(CONFIG.METER_MAX, att.meter + dmg * CONFIG.METER_GAIN_DEAL * ((att.ch && att.ch.meterGain) || 1));
     for (let i = 0; i < 8; i++) spawnParticle({ x: def.x - dir * 16, y: def.centerY() + rand(-40, 30), vx: -dir * rand(1, 5), vy: rand(-4, 2), life: 14, size: rand(2, 4), color: '#38e8ff', type: 'spark' });
     Sound.play('block'); game.hitstop = 3; return 'hit';
@@ -1703,7 +1746,8 @@ function applyHit(att, def, h) {
 
   // ---- juice: particles, sound, hit-stop, shake ----
   const hx = def.x - dir * 14, hy = def.centerY() - 20 * def.ch.scale;
-  if (!h.noBlood) bloodBurst(hx, hy, Math.round(4 + dmg * 1.6), dir);
+  if (!h.noBlood && att.ch.id !== 'sleep') bloodBurst(hx, hy, Math.round(4 + dmg * 1.6), dir);
+  if (!h.noBlood && att.ch.id === 'sleep') slFeathers(hx, hy, 4 + Math.round(dmg), 5);
   const big = dmg >= 8 || h.xray;
   if (h.fx === 'splash' || h.fx === 'wave') rnHitFX(hx, hy, dir, h.fx, big);
   else {
@@ -1902,10 +1946,12 @@ function updateWorldObjects() {
   // ---- entities: projectiles, clouds, tornadoes, slashes ----
   for (const e of game.entities) {
     const opp = e.owner ? e.owner.opp : null;
-    if (typeof RN_ENT !== 'undefined' && RN_ENT[e.type]) { if (!e.dead) RN_ENT[e.type](e, opp); continue; }    if (CX_ENT[e.type]) { if (!e.dead) CX_ENT[e.type](e, opp); continue; }
+    if (typeof RN_ENT !== 'undefined' && RN_ENT[e.type]) { if (!e.dead) RN_ENT[e.type](e, opp); continue; }    if (typeof SL_ENT !== 'undefined' && SL_ENT[e.type]) { if (!e.dead) SL_ENT[e.type](e, opp); continue; }
+    if (CX_ENT[e.type]) { if (!e.dead) CX_ENT[e.type](e, opp); continue; }
     if (e.type === 'proj') {
       e.t++; e.x += e.vx; e.life--;
       if ((e.kind === 'splash' || e.kind === 'bubble') && e.t % 2 === 0) rnDrops(e.x - e.vx * 0.4, e.y, 1, 2);
+      if (e.kind === 'pillow' && e.t % 4 === 0) slFeathers(e.x - e.vx * 0.5, e.y, 1, 1);
       if (e.x < -60 || e.x > 1020) e.dead = true;
       const box = { x: e.x - e.w / 2, y: e.y - e.h / 2, w: e.w, h: e.h };
       // projectiles cancel each other out
@@ -1921,6 +1967,8 @@ function updateWorldObjects() {
           if (r === 'hit' && e.p.trap) { opp.trapped = e.p.trap; opp.gkBuf = e.p.trapText ? e.p.trap : 0; opp.trapLabel = e.p.barText || 'BUFFERING'; if (e.p.trapText) Sound.play(e.p.trapSfx || 'gk_buffer'); addText(e.p.trapText || 'TRAPPED!', { x: opp.x, y: opp.y - 200, size: 24, color: e.p.textCol || '#38e8ff', dur: 50 }); }
           if (r === 'hit' && e.p.reverse) { opp.reversed = e.p.reverse; addText('CONTROLS REVERSED!', { x: opp.x, y: opp.y - 200, size: 22, color: '#c77dff', dur: 70 }); }
           if (e.kind === 'butt') Sound.play('fart');
+          if (r === 'hit' && e.p.slow) { opp.slow = Math.max(opp.slow, e.p.slow); opp.drowsy = e.p.slow; addText('DROWSY...', { x: opp.x, y: opp.y - 230 * opp.ch.scale, size: 22, color: '#cfc4ff', dur: 50, rise: 0.5 }); }
+          if (e.kind === 'pillow') slFeathers(opp.x, opp.centerY(), 12, 5);
         }
       }
     } else if (e.type === 'cloud') {
@@ -1971,7 +2019,7 @@ function addText(text, o = {}) {
 }
 /* ---- Move-name CALLOUTS: big, bold, fighter-coloured names for specials / ultimates / finishers ----
  * They live in game.texts (kind 'callout'), so they mirror to the online guest and show on the TV. */
-const CALLOUT_COL = { mierda: '#7dff3a', grok: '#4d9dff', cyclone: '#9be7ff', editor: '#ffd23f', clowny: '#ff3b3b', takata: '#5cffb4', rainy: '#3ec8ff' };function fighterCol(f) { return (f && f.ch && (CALLOUT_COL[f.ch.id] || f.ch.colors.accent)) || '#ffd23f'; }
+const CALLOUT_COL = { mierda: '#7dff3a', grok: '#4d9dff', cyclone: '#9be7ff', editor: '#ffd23f', clowny: '#ff3b3b', takata: '#5cffb4', rainy: '#3ec8ff', sleep: '#b9a6ff' };function fighterCol(f) { return (f && f.ch && (CALLOUT_COL[f.ch.id] || f.ch.colors.accent)) || '#ffd23f'; }
 function callout(f, name, o = {}) {
   const T = game.texts;
   for (let i = T.length - 1; i >= 0; i--) if (T[i].kind === 'callout' && T[i].side === f.side) T.splice(i, 1);   // newest replaces older
@@ -2261,7 +2309,7 @@ function startRound() {
   game.entities = []; game.particles = []; game.heads = []; game.texts = []; game.toilets = [];
   game.decals = game.round === 1 ? [] : game.decals;   // blood stays on the floor between rounds
   game.timer = CONFIG.ROUND_TIME; game.timerSub = 0; platReset();   // the cracked slab is repaired every round
-  game.cxTent = null; game.cxGrowth = null;
+  game.cxTent = null; game.cxGrowth = null; game.slx = null;
   game.tint = null; game.xray = null; game.cinematic = null; game.hitstop = 0; game.slowmo = 0; game.filmStrip = 0; game.zoomPunch = null; game.edFx = null;
   game.comboText = [null, null]; game.fatal = null; game.winner = null; game.loser = null; game.result = '';
   setState('intro'); game.adlibs = [];
@@ -2409,6 +2457,7 @@ function simStep() {
   const [a, b] = game.fighters;
   game.stateT++;
   if (game.tint && --game.tint.t <= 0) game.tint = null;
+  slGuard();
   for (let s = 0; s < 2; s++) if (game.comboText[s] && --game.comboText[s].t <= 0) game.comboText[s] = null;
   for (const f of game.fighters) f.trailHp = f.trailHp > f.hp ? Math.max(f.hp, f.trailHp - 0.35) : f.hp;
 
@@ -2522,7 +2571,7 @@ function handleTap(p) {
     }
   }
 }
-function cardRect(i) { const n = CHARACTERS.length, w = n > 6 ? 120 : n > 4 ? 142 : 180, gap = n > 6 ? 8 : n > 4 ? 12 : 20, x0 = (960 - n * w - (n - 1) * gap) / 2; return { x: x0 + i * (w + gap), y: 110, w, h: 300 }; }
+function cardRect(i) { const n = CHARACTERS.length, w = n > 7 ? 104 : n > 6 ? 120 : n > 4 ? 142 : 180, gap = n > 7 ? 6 : n > 6 ? 8 : n > 4 ? 12 : 20, x0 = (960 - n * w - (n - 1) * gap) / 2; return { x: x0 + i * (w + gap), y: 110, w, h: 300 }; }
 function cycleStage(d) { game.stageChoice = ((game.stageChoice + 1 + d + STAGES.length + 1) % (STAGES.length + 1)) - 1; Sound.play('select'); }
 /** The guest's taps: pick a card, or "press a button" on other screens. */
 function guestTap(p) {
@@ -2593,6 +2642,7 @@ function fighterPose(f) {
   if (f.blockstun > 0 || f.state === 'block' || f.state === 'cblock') return f.crouching ? POSES.cblock : POSES.block;
   if (f.move) {
     const m = f.move, d = m.def;
+    if (d.type === 'slWalk' && !f.forcePose) return Object.assign(walkPose(f.walkPh), { fa: 1.5, fa2: 0.05, ba: 1.38, ba2: 0.1, lean: -0.05 });
     const target = POSES[d.pose] || POSES.jab;
     const jumpy = d.type === 'superjump' || d.type === 'twister';
     const base = !f.grounded && !jumpy ? POSES.jump : f.crouching ? POSES.crouch : POSES.idle;
@@ -2799,6 +2849,8 @@ function drawBody(g, ch, J, d, o) {
     g.fillStyle = col('trim'); g.fillRect(x - 5 * S, top + 30 * S, 10 * S, 4 * S);
     ellipse(g, x, bot + 3 * S, 13 * S, 8 * S, col('plunger'), '#111', 2.5);
     g.fillStyle = col('plunger'); g.fillRect(x - 13 * S, bot + 3 * S, 26 * S, 5 * S);
+  } else if (!plain && !moon && id === 'sleep') {
+    slTeddy(g, J, S, col);
   } else if (!plain && id === 'editor') {
     g.save(); g.translate(J.bh.x, J.bh.y); g.rotate(-0.25 + J.lean); g.scale(1.3, 1.3);   // film clapperboard (black/white sticks, slate lines)
     g.fillStyle = '#111'; g.fillRect(-2 * S, -16 * S, 30 * S, 26 * S);
@@ -2880,6 +2932,8 @@ function drawBody(g, ch, J, d, o) {
       band(0.15, 0.23, col('bark'), 0.98);
       const shp = lp(J.hip, J.sh, 0.96); ellipse(g, shp.x - 3 * S, shp.y, 11 * S, 5 * S, col('leaf'), '#111', 1.5, -0.35);
       cxFlower(g, shp.x + off, shp.y + 5 * S, 2.6 * S, col('flower'));
+    } else if (id === 'sleep') {   // pajama top: collar, buttons, stars
+      slPJ(g, J, d, col, chest, off, S, tw);
     } else if (id === 'rainy') {   // black tee, LA mark, pink graffiti hearts, aqua hem drip
       const hx = chest.x + off * 0.15, hy = chest.y - 2 * S;
       const stamp = (word, x, y, sc, color) => {
@@ -2914,6 +2968,7 @@ function drawBody(g, ch, J, d, o) {
   if (id === 'clowny') limbDraw(g, [lp(J.fk, J.ff, 0.5), J.ff], d.limbW * 1.45, [col('shoe')]);
   if (!plain && id === 'cyclone') { const cp = lp(J.hip, J.fk, 0.6); circle(g, cp.x, cp.y, 3.5 * S, col('chest'), '#111', 1.5); }
   ellipse(g, J.ff.x + 6 * S, J.ff.y - 2 * S, (id === 'mierda' ? 13 : id === 'clowny' ? 16 : 11) * S, (id === 'mierda' ? 7 : id === 'clowny' ? 8 : 6) * S, col('shoe'));
+  if (!plain && id === 'sleep') slSlipper(g, J.ff, S, col);
   if (!plain && id === 'rainy') { g.fillStyle = col('sole'); g.fillRect(J.ff.x + 1 * S, J.ff.y - 1 * S, 10 * S, 2 * S); }  if (!plain && id === 'takata') { cxFlower(g, J.ff.x + 16 * S, J.ff.y - 2 * S, 2.4 * S, col('flower')); cxFlower(g, J.bf.x - 6 * S, J.bf.y, 2 * S, col('flower2')); line({ x: J.ff.x - 4 * S, y: J.ff.y }, { x: J.ff.x - 12 * S, y: J.ff.y + 3 * S }, 2 * S, col('bark')); }
   if (!plain && id === 'editor') { g.fillStyle = col('clipA'); g.fillRect(J.ff.x + 1 * S, J.ff.y - 5 * S, 9 * S, 2 * S); }   // sneaker stripe
   if (id === 'mierda') { circle(g, J.fk.x, J.fk.y, 6.5 * S, col('trim'), '#111', 2); circle(g, J.fk.x, J.fk.y, 2.5 * S, dark('trim'), null); }
@@ -2958,6 +3013,8 @@ function drawBody(g, ch, J, d, o) {
     if (!plain) { cxStripes(g, J.sh, J.fe, d.limbW, col('main2'), 2, 2 * S, 0.5); cxStripes(g, J.fe, J.fh, d.limbW, col('main2'), 2, 2 * S, 0.5); ellipse(g, J.fe.x, J.fe.y, 6 * S, 3 * S, col('leaf'), '#111', 1.2, 0.6); }
     if (!plain) { const wr = lp(J.fe, J.fh, 0.85); circle(g, wr.x, wr.y, 3.6 * S, col('glow'), '#111', 1.5); }
     circle(g, J.fh.x, J.fh.y, 7 * S, col('skin'), '#111', 2.5);
+  } else if (id === 'sleep') {
+    slSleeve(g, J, d, col, plain);
   } else if (id === 'rainy') {
     limbDraw(g, [J.sh, J.fe, J.fh], d.limbW, [col('skin'), col('skin')]);
     limbDraw(g, [J.sh, lp(J.sh, J.fe, 0.42)], d.limbW * 1.2, [col('main')]);
@@ -3032,6 +3089,8 @@ function drawHead(g, ch, hc, r, o = {}) {
       circle(g, hc.x + r * 0.2, hc.y - r * 0.68, r * 0.16, col('accent'), null);
       circle(g, hc.x + r * 0.78, hc.y - r * 0.64, r * 0.26, col('glove'), '#111', 2);
       circle(g, hc.x + r * 0.78, hc.y - r * 0.64, r * 0.13, col('accent'), null);
+    } else if (id === 'sleep') {   // nightcap with a long tail and a pom-pom
+      slCap(g, hc, r, col);
     } else if (id === 'rainy') {   // big round curly halo. The face (wink, cheeks) is drawn after this.
       for (let i = 0; i < 8; i++) {
         const a = Math.PI * (1.12 + i * 0.095);
@@ -3076,6 +3135,8 @@ function drawHead(g, ch, hc, r, o = {}) {
     circle(g, ex + r * 0.05, ey, r * 0.07, '#ffffff', null);
     g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.moveTo(ex - r * 0.2, ey - r * 0.3); g.lineTo(ex + r * 0.3, ey - r * 0.24); g.stroke();
     g.beginPath(); g.moveTo(hc.x + r * 0.45, hc.y + r * 0.5); g.lineTo(hc.x + r * 0.8, hc.y + r * 0.45); g.stroke();
+  } else if (id === 'sleep' && !plain) {   // sleepy: closed eye, pink cheeks, small yawn
+    slFace(g, hc, r, col, ex, ey);
   } else if (id === 'rainy' && !plain) {   // one eye open, one winked, puffed cheeks, a little pout
     ellipse(g, hc.x + r * 0.05, hc.y + r * 0.22, r * 0.38, r * 0.28, col('cheek'), null);
     ellipse(g, hc.x + r * 0.62, hc.y + r * 0.18, r * 0.26, r * 0.2, col('cheek'), null);
@@ -3867,6 +3928,7 @@ function drawShadow(g, x, w, y = CONFIG.GROUND_Y) { g.fillStyle = 'rgba(0,0,0,0.
 function drawEntity(g, e) {
   const t = game.frame;
   if (CX_DRAW[e.type]) { CX_DRAW[e.type](g, e); return; }
+  if (typeof SL_DRAW !== 'undefined' && SL_DRAW[e.type]) { SL_DRAW[e.type](g, e); return; }
   if (typeof RN_DRAW !== 'undefined' && RN_DRAW[e.type]) { RN_DRAW[e.type](g, e); return; }  if (e.type === 'proj') {
     g.save(); g.translate(e.x, e.y); g.scale(Math.sign(e.vx) || 1, 1);
     if (e.kind === 'butt') {
@@ -3887,6 +3949,8 @@ function drawEntity(g, e) {
         g.strokeStyle = `rgba(220,240,255,${0.9 - i * 0.18})`; g.lineWidth = 5 - i;
         g.beginPath(); g.arc(-i * 14, 0, 20 + i * 9 + Math.sin(e.t * 0.4 + i) * 3, -1.2 + e.t * 0.2, 1.2 + e.t * 0.2); g.stroke();
       }
+    } else if (e.kind === 'pillow') {
+      g.rotate(e.t * 0.25); slPillow(g, 0, 0, 0, 1.6, (k) => ({ pillow: '#f6f1ff', pillow2: '#cdbfff', star: '#ffe27a' })[k]);
     } else if (e.kind === 'splash') {
       g.rotate(Math.sin(e.t * 0.3) * 0.2);
       circle(g, 0, 0, 16, '#3ec8ff', '#111', 2); circle(g, -4, -4, 7, '#7af0ff', null); circle(g, -7, -7, 3, '#e8fbff', null);
@@ -4008,6 +4072,9 @@ function drawParticles(g) {
     } else if (p.type === 'digit') {
       g.globalAlpha = k; g.fillStyle = p.color; g.font = `bold ${p.size}px monospace`; g.textAlign = 'center';
       g.fillText((p.x | 0) % 2 ? '1' : '0', p.x, p.y);
+    } else if (p.type === 'zzz') {
+      g.globalAlpha = Math.min(1, k * 2); g.font = 'bold ' + p.size + 'px "Arial Black", Impact, sans-serif'; g.textAlign = 'center';
+      g.lineWidth = 4; g.strokeStyle = '#111'; g.strokeText('Z', p.x, p.y); g.fillStyle = p.color; g.fillText('Z', p.x, p.y);
     } else if (p.type === 'pixel') {
       g.globalAlpha = Math.min(1, k * 2); g.fillStyle = p.color; g.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
     } else if (p.type === 'bone') {
@@ -4403,7 +4470,7 @@ let TXT_LOG = null;   // while set, txt() records every string it draws (used by
 function moveListFor(i) {
   const ch = CHARACTERS[i], sm = CONFIG.SPECIAL_MOTIONS, FN = CONFIG.FINISHERS, M = CONFIG.MOVES;
   const basics = [['stand', 'STAND'], ['crouch', '\u2193 CROUCH'], ['air', 'IN AIR']].map(([v, label]) =>
-    ({ label, list: BASIC_BTNS.map((b) => ({ btn: b, name: M[v][b].name })) }));
+    ({ label, list: BASIC_BTNS.map((b) => ({ btn: b, name: ((ch.moveNames || {})[v] || {})[b] || M[v][b].name })) }));
   const specials = [];
   for (const slot of Object.keys(ch.specials)) {
     const sp = ch.specials[slot], m = sm[slot];
@@ -4505,7 +4572,8 @@ function drawMoveColumn(g, side, x, y, w, h) {
   const stepY = L.specials.length > 6 ? 13 : 15;
   for (const s of L.specials) {
     txtC(g, specialInput(s, true), X, yy, 15, '#7ff', 'left', 0, 132);
-    txt(g, s.name + (s.air ? ' (IN AIR)' : ''), NX, yy, 15, '#fff', 'left', 0, k ? 200 : w - 162);
+    { let nm = s.name + (s.air ? ' (IN AIR)' : ''); if (k && textWidth(nm, 15) > 200 && s.name === 'Nightmare on Sleep Street') nm = 'Nightmare St.';   // v9: long name would overlap the key hints
+      txt(g, nm, NX, yy, 15, '#fff', 'left', 0, k ? 200 : w - 162); }
     if (k) txtSeg(g, keySegs(s, k, f.facing, '#9ab'), KX, yy, 15, 'right', 0, 100);
     yy += stepY;
   }
@@ -4599,14 +4667,14 @@ function drawTitle(g) {
     const bob = Math.sin(t * 0.08 + i) * 1.5;
     const pose = P({ drop: 4 + bob, fa2: 1.9 + Math.sin(t * 0.08 + i) * 0.1 });
     drawShadow(g, xs[i], 40);
-    drawCharacter(g, i, xs[i], CONFIG.GROUND_Y + 40, i < NC / 2 ? 1 : -1, pose, { mult: NC > 6 ? 0.72 : NC > 4 ? 0.92 : 1 });  }
+    drawCharacter(g, i, xs[i], CONFIG.GROUND_Y + 40, i < NC / 2 ? 1 : -1, pose, { mult: NC > 7 ? 0.64 : NC > 6 ? 0.72 : NC > 4 ? 0.92 : 1 });  }
   const sh = g.createLinearGradient(0, 380, 0, 540); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.6)');
   g.fillStyle = sh; g.fillRect(0, 380, 960, 160);
   drawLogo(g, 480, 160, 1);
   txt(g, 'A FAMILY FEUD OF FISTS', 480, 262, 20, '#ff8a8a', 'center', 3);
   if (Math.floor(t / 30) % 2 === 0) txt(g, game.touch ? 'TAP TO START' : 'PRESS ENTER TO START', 480, 304, 26, '#fff', 'center', 4);
   txt(g, 'N = MUSIC ON/OFF', 940, 16, 13, '#9ab', 'right', 0);
-  txt(g, CHARACTERS.map((c) => c.name).join('  \u2022  '), 480, 526, 14, '#ffd23f', 'center', 3);
+  txt(g, CHARACTERS.map((c) => c.name).join(CHARACTERS.length > 7 ? ' \u2022 ' : '  \u2022  '), 480, 526, 14, '#ffd23f', 'center', 3);
 }
 function drawSelect(g) {
   const s = game.sel, t = game.frame;
@@ -4660,11 +4728,13 @@ function drawSelect(g) {
   g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(40, 424, 880, 56);
   txt(g, ch.name + ':', 52, 440, 16, ch.colors.accent, 'left', 0);
   const mv = (q) => specialInput(q, true) + ' ' + q.name, grd = ML.specials.filter((q) => !q.air);
-  txtC(g, grd.slice(0, 3).map(mv).join('  '), Math.max(190, 52 + textWidth(ch.name + ':', 16) + 14), 440, 15, '#fff', 'left', 0, 910 - Math.max(190, 52 + textWidth(ch.name + ':', 16) + 14));
   const mx = Math.max(190, 52 + textWidth(ch.name + ':', 16) + 14), mw = 910 - mx;
+  let n1 = 0;   // v9: long move names (Sleep) push the 3rd special to line 2 instead of clipping it
+  while (n1 < Math.min(3, grd.length) && (n1 === 0 || textWidth(grd.slice(0, n1 + 1).map(mv).join('  '), 15) <= mw)) n1++;
+  txtC(g, grd.slice(0, n1).map(mv).join('  '), mx, 440, 15, '#fff', 'left', 0, mw);
   // v7: add items to the 2nd line only while they fit (long names used to run off the right edge)
   let l2 = '';
-  for (const it of [...grd.slice(3), ...ML.specials.filter((q) => q.air)].map(mv).concat(['ULT: ' + ML.ult.name, 'FATALITY: ' + ML.finishers[0].name])) {
+  for (const it of [...grd.slice(n1), ...ML.specials.filter((q) => q.air)].map(mv).concat(['ULT: ' + ML.ult.name, 'FATALITY: ' + ML.finishers[0].name])) {
     const t = l2 ? l2 + '   ' + it : it; if (textWidth(t, 15) > mw) break; l2 = t;
   }
   txtC(g, l2, mx, 464, 15, '#ffd23f', 'left', 0, mw);
@@ -4693,6 +4763,7 @@ function drawFight(g) {
   if (game.shake > 0.3) { g.translate(Math.round(rand(-game.shake, game.shake) / 2) * 2, Math.round(rand(-game.shake, game.shake) / 2) * 2); game.shake *= 0.88; } else game.shake = 0;
   zoomUpdate(); zoomApply(g);   // bigger fighters: zoom the whole world layer (HUD, texts and buttons stay put)
   drawStageBG(g, game.stageIdx, camNow());   // wide stage: far layer (parallax) + near layer + animated details
+  slDrawLucid(g);   // Sleep's Lucid Dreaming: the stage warps into a cliff
   for (const d of game.decals) { g.fillStyle = d.color; g.globalAlpha = 0.8; g.beginPath(); g.ellipse(d.x, d.y, d.r * 1.6, d.r * 0.5, 0, 0, Math.PI * 2); g.fill(); }
   g.globalAlpha = 1;
   cxDrawGround(g);
@@ -8587,7 +8658,7 @@ function decVal(v) {
   if ('$c' in v) return CHARACTERS[v.$c];
   const o = {}; for (const k in v) o[k] = decVal(v[k]); return o;
 }
-const SNAP_KEYS = ['camX', 'slab', 'toilets', 'adlibs', 'state', 'stateT', 'mode', 'sel', 'round', 'wins', 'timer', 'entities', 'decals', 'heads', 'texts', 'comboText', 'flash', 'tint', 'xray', 'cinematic', 'filmStrip', 'zoomPunch', 'edFx', 'cxTent', 'cxGrowth', 'winner', 'loser', 'fatal', 'result', 'titleT', 'stageIdx'];
+const SNAP_KEYS = ['camX', 'slab', 'toilets', 'adlibs', 'state', 'stateT', 'mode', 'sel', 'round', 'wins', 'timer', 'entities', 'decals', 'heads', 'texts', 'comboText', 'flash', 'tint', 'xray', 'cinematic', 'filmStrip', 'zoomPunch', 'edFx', 'cxTent', 'cxGrowth', 'winner', 'loser', 'fatal', 'result', 'titleT', 'stageIdx', 'slx'];
 function encodeSnapshot() {
   const s = { t: 'snap', fr: game.frame, sfx: Net.sfx.slice(), voice: Net.voice.slice(), shake: Math.round(game.shake) };
   s.F = game.fighters.map((f) => {
@@ -10476,6 +10547,482 @@ ADLIBS.rainy = {
 FATALITY_TITLE_AT.monsoon = 200;
 FATALITY_TITLE_AT.flashFlood = 175;
 SFX_META.fatality_title_rainy = { voiceAt: 0.5 };
+
+/* =====================================================================
+ * 25. SLEEP  -  dream fighter. Nightcap, pajamas, a pillow in one hand and
+ *     a teddy in the other. A trapper: slows you down, then closes the net.
+ *     Motions (same shared inputs as the rest of the roster):
+ *       Pillow Toss                 down, toward + LP          (in air: Pillow Drop)
+ *       Snooze Slide                away, toward + HK          (leaves you drowsy)
+ *       Nightmare on Sleep Street   down, toward + HP          (four shadow claws march up the street)
+ *       Lucid Dreaming              down, down + HP            (portal to a cliff, the ground opens under you)
+ *       Pillow Fight / Slipper Kicks / Sandman Combo   the three chains
+ *       THE SLEEPWALKER             ULT (full meter): walks in his sleep and grabs
+ *       SWEET DREAMS                toward, toward + HP during FINISH THEM
+ *       HEAD CHOP                   the universal finisher
+ * ===================================================================== */
+POSES.slyawn = P({ fa: 2.9, fa2: 0.4, ba: 2.6, ba2: 0.4, lean: -0.28, drop: 2 });
+const SL_ZCOLS = ['#cfc4ff', '#b9a6ff', '#ffffff', '#ffe27a'];
+const slEaseOut = (k) => 1 - (1 - clamp(k, 0, 1)) * (1 - clamp(k, 0, 1));
+const slEaseIn = (k) => clamp(k, 0, 1) * clamp(k, 0, 1);
+function slFeathers(x, y, n, spread) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2), v = rand(1, spread || 5);
+    spawnParticle({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rand(1, 3), life: rand(26, 46) | 0, size: rand(2.5, 5), color: pick(['#ffffff', '#f6f1ff', '#cdbfff', '#ffe27a']), grav: 0.12, type: 'blob' });
+  }
+}
+function slShadowBurst(x, y) {
+  for (let i = 0; i < 10; i++) spawnParticle({ x, y, vx: rand(-5, 5), vy: rand(-5, 2), life: 22, size: rand(4, 8), color: pick(['#5a1a6a', '#2a0f3f', '#ff3b6b']), type: 'glow' });
+}
+function slDust(x) {
+  for (let i = 0; i < 8; i++) spawnParticle({ x: x + rand(-30, 30), y: CONFIG.GROUND_Y - rand(0, 10), vx: rand(-2, 2), vy: rand(-3, -0.5), life: 20, size: rand(8, 16), color: 'rgba(60,30,90,0.6)', type: 'smoke' });
+}
+function slZ(x, y, big) {
+  spawnParticle({ x, y, vx: rand(0.3, 0.9), vy: rand(-0.9, -0.5), life: 56, size: big ? rand(30, 38) : rand(20, 28), color: pick(SL_ZCOLS), grav: 0, type: 'zzz' });
+}
+/** Idle Zzz over Sleep's head, and over anyone he left drowsy. */
+function slTick(f) {
+  if (game.state !== 'fight' && game.state !== 'intro') return;
+  const S = f.ch.scale;
+  if (!f.hidden && !f.move && f.grounded && f.state === 'idle' && f.t % 54 === 0) slZ(f.x + f.facing * 10 * S, f.y - 222 * S, false);
+  const o = f.opp;
+  if (o && o.drowsy > 0) {
+    o.drowsy--;
+    if (o.drowsy % 16 === 0 && !o.hidden) slZ(o.x + 8, o.y - 222 * o.ch.scale, false);
+  }
+}
+/** Drop dream state the moment its owner is interrupted, and clear a stuck sleepwalk pose. */
+function slGuard() {
+  const S = game.slx;
+  if (S) {
+    const o = S.owner, ok = o ? !!(o.move && o.move.def.type === 'slLucid') : game.state === 'fatality';
+    if (!ok) game.slx = null;
+  }
+  for (const f of game.fighters) if (f._slFP && !(f.move && f.move.def.type === 'slWalk')) { f.forcePose = null; f._slFP = false; }
+}
+function slRelease(v) {
+  v.held = false; v.heldBy = null; v.hidden = false; v.shrink = 1; v.spinX = 1; v.rot = 0; v.forcePose = null;
+}
+
+function slSfx(S, name) {
+  const c = S.ctx; if (!c) return;
+  switch (name) {
+    case 'sl_zzz': S.tone(330, 262, 0.35, 'sine', 0.07); S.tone(392, 330, 0.3, 'sine', 0.05, 0.12); break;
+    case 'sl_whump': S.noise(0.16, 0.3, 380, 'lowpass', 0, 120); S.tone(140, 70, 0.14, 'sine', 0.2); break;
+    case 'sl_yawn': S.tone(300, 520, 0.28, 'sine', 0.1); S.tone(520, 200, 0.4, 'sine', 0.1, 0.28); break;
+    case 'sl_night': S.tone(55, 48, 0.9, 'sawtooth', 0.12); S.tone(58, 51, 0.9, 'sawtooth', 0.08); S.noise(0.7, 0.14, 200, 'lowpass'); S.tone(233, 220, 0.5, 'triangle', 0.05, 0.1); break;
+    case 'sl_claw': S.noise(0.22, 0.28, 3200, 'highpass', 0, 1200); S.tone(900, 300, 0.16, 'sawtooth', 0.08); break;
+    case 'sl_portal': S.tone(180, 1200, 0.9, 'sine', 0.14); S.tone(270, 1500, 0.9, 'triangle', 0.06, 0.05); S.noise(0.8, 0.12, 800, 'bandpass', 0, 3000); break;
+    case 'sl_fall': S.tone(1100, 120, 1.1, 'sine', 0.16); S.tone(1500, 160, 1.0, 'triangle', 0.06, 0.04); break;
+    case 'sl_land': S.noise(0.3, 0.4, 600, 'lowpass', 0, 80); S.tone(90, 40, 0.35, 'sine', 0.3); break;
+    case 'sl_lull': [523.25, 659.25, 783.99, 659.25, 523.25, 392].forEach((fr, i) => S.tone(fr, fr * 0.995, 0.35, 'sine', 0.1, i * 0.18)); break;
+    case 'sl_grab': S.tone(200, 100, 0.2, 'square', 0.1); S.noise(0.12, 0.2, 900, 'bandpass'); break;
+    case 'sl_slam': S.tone(80, 30, 0.6, 'sine', 0.35); S.noise(0.5, 0.45, 300, 'lowpass', 0, 60); break;
+    case 'sl_wake': S.tone(880, 880, 0.08, 'square', 0.1); S.tone(660, 660, 0.08, 'square', 0.1, 0.1); break;
+    default: break;
+  }
+}
+
+/* ---- drawing helpers used by drawBody / drawHead ---- */
+function slStar(g, x, y, r, fill) {
+  g.fillStyle = fill; g.beginPath();
+  for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 4, rr = i % 2 ? r * 0.42 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  g.closePath(); g.fill();
+}
+function slTeddy(g, J, S, col) {
+  const x = J.bh.x, y = J.bh.y + 15 * S;
+  circle(g, x - 5.4 * S, y - 12 * S, 2.8 * S, col('teddyEar'), '#111', 1.6);
+  circle(g, x + 5.4 * S, y - 12 * S, 2.8 * S, col('teddyEar'), '#111', 1.6);
+  ellipse(g, x, y + 5 * S, 6.2 * S, 7.6 * S, col('teddy'), '#111', 2);
+  ellipse(g, x, y + 6 * S, 3.4 * S, 4.4 * S, col('teddy2'), null);
+  circle(g, x - 7.4 * S, y + 2 * S, 2.7 * S, col('teddy'), '#111', 1.5);
+  circle(g, x + 7.4 * S, y + 2 * S, 2.7 * S, col('teddy'), '#111', 1.5);
+  circle(g, x - 3.6 * S, y + 13 * S, 3 * S, col('teddy'), '#111', 1.5);
+  circle(g, x + 3.6 * S, y + 13 * S, 3 * S, col('teddy'), '#111', 1.5);
+  circle(g, x, y - 6 * S, 6.6 * S, col('teddy'), '#111', 2);
+  circle(g, x + 1.2 * S, y - 4.6 * S, 2.8 * S, col('teddy2'), '#111', 1.2);
+  circle(g, x + 1.8 * S, y - 5.6 * S, 0.9 * S, '#111', null);
+  circle(g, x - 2.2 * S, y - 7.6 * S, 0.9 * S, '#111', null);
+  circle(g, x + 3.2 * S, y - 7.6 * S, 0.9 * S, '#111', null);
+  g.fillStyle = col('accent'); g.fillRect(x - 4.5 * S, y - 0.6 * S, 9 * S, 1.8 * S);   // little bow tie band
+}
+function slPillow(g, x, y, ang, S, col) {
+  g.save(); g.translate(x, y); g.rotate(ang);
+  const w = 26 * S, h = 17 * S;
+  g.fillStyle = col('pillow'); g.strokeStyle = '#111'; g.lineWidth = 2.2;
+  g.beginPath(); g.moveTo(-w / 2, -h / 2 + 3 * S); g.quadraticCurveTo(0, -h / 2 - 3 * S, w / 2, -h / 2 + 3 * S);
+  g.quadraticCurveTo(w / 2 + 3 * S, 0, w / 2, h / 2 - 3 * S); g.quadraticCurveTo(0, h / 2 + 3 * S, -w / 2, h / 2 - 3 * S);
+  g.quadraticCurveTo(-w / 2 - 3 * S, 0, -w / 2, -h / 2 + 3 * S); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = col('pillow2'); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-w / 2 + 4 * S, -h / 2 + 5 * S); g.lineTo(w / 2 - 4 * S, -h / 2 + 5 * S); g.stroke();
+  slStar(g, 0, 1 * S, 3.2 * S, col('star'));
+  g.restore();
+}
+function slPJ(g, J, d, col, chest, off, S, tw) {
+  const top = lp(J.hip, J.sh, 0.95);
+  limbDraw(g, [lp(J.hip, J.sh, 0.86), lp(J.hip, J.sh, 1.0)], tw * 0.92, [col('trim')]);   // collar
+  limbDraw(g, [lp(J.hip, J.sh, 0.12), lp(J.hip, J.sh, 0.2)], tw * 1.02, [col('main2')]);   // waistband
+  slStar(g, chest.x + off - 5 * S, chest.y + 2 * S, 4.6 * S, col('star'));
+  slStar(g, chest.x + off + 6 * S, chest.y - 6 * S, 3 * S, col('star'));
+  slStar(g, chest.x + off + 4 * S, lp(J.hip, J.sh, 0.3).y, 3.2 * S, col('star'));
+  g.fillStyle = col('trim');
+  for (const q of [0.78, 0.6, 0.42]) { const b = lp(J.hip, J.sh, q); circle(g, b.x + off * 0.9, b.y, 1.9 * S, col('trim'), '#111', 1); }
+  g.strokeStyle = '#111'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(top.x + off * 0.9, top.y); g.lineTo(lp(J.hip, J.sh, 0.2).x + off * 0.9, lp(J.hip, J.sh, 0.2).y); g.stroke();
+}
+function slSlipper(g, ff, S, col) {
+  ellipse(g, ff.x + 8 * S, ff.y - 2 * S, 7 * S, 5 * S, col('shoe'), '#111', 1.8);
+  circle(g, ff.x + 11 * S, ff.y - 6 * S, 3 * S, col('pom'), '#111', 1.2);
+  g.fillStyle = col('sole'); g.fillRect(ff.x - 3 * S, ff.y + 1 * S, 14 * S, 2 * S);
+}
+function slSleeve(g, J, d, col, plain) {
+  limbDraw(g, [J.sh, J.fe, J.fh], d.limbW * 1.05, [col('main2'), col('main2')]);
+  const S = d.S;
+  if (!plain) {
+    const cuff = lp(J.fe, J.fh, 0.8); circle(g, cuff.x, cuff.y, 3.6 * S, col('trim'), '#111', 1.4);
+    const sp = lp(J.sh, J.fe, 0.55); slStar(g, sp.x, sp.y, 3.2 * S, col('star'));
+  }
+  circle(g, J.fh.x, J.fh.y, 7 * S, col('skin'), '#111', 2.5);
+  if (!plain) {
+    const dx = J.fh.x - J.fe.x, dy = J.fh.y - J.fe.y, L = Math.hypot(dx, dy) || 1;
+    slPillow(g, J.fh.x + dx / L * 10 * S, J.fh.y + dy / L * 10 * S, Math.atan2(dy, dx) + 1.2, S, col);
+  }
+}
+function slCap(g, hc, r, col) {
+  // bed hair at the back, then the nightcap with a long tail that flops behind with a pom-pom
+  circle(g, hc.x - r * 0.95, hc.y + r * 0.28, r * 0.34, col('hair'), '#111', 1.6);
+  circle(g, hc.x - r * 0.78, hc.y + r * 0.62, r * 0.3, col('hairHi'), '#111', 1.6);
+  const sw = Math.sin(performance.now() / 420) * r * 0.1;
+  g.fillStyle = col('cap'); g.strokeStyle = '#111'; g.lineWidth = 2.6;
+  g.beginPath(); g.moveTo(hc.x - r * 1.04, hc.y - r * 0.12);
+  g.quadraticCurveTo(hc.x - r * 0.9, hc.y - r * 1.35, hc.x + r * 0.3, hc.y - r * 1.12);
+  g.quadraticCurveTo(hc.x + r * 0.95, hc.y - r * 0.9, hc.x + r * 1.0, hc.y - r * 0.38);
+  g.lineTo(hc.x - r * 1.04, hc.y - r * 0.12); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(hc.x - r * 0.7, hc.y - r * 1.08);   // the tail
+  g.quadraticCurveTo(hc.x - r * 1.8, hc.y - r * 1.5 + sw, hc.x - r * 2.2, hc.y - r * 0.3 + sw);
+  g.quadraticCurveTo(hc.x - r * 1.6, hc.y - r * 0.95, hc.x - r * 0.1, hc.y - r * 1.12);
+  g.closePath(); g.fillStyle = col('cap'); g.fill(); g.stroke();
+  circle(g, hc.x - r * 2.2, hc.y - r * 0.26 + sw, r * 0.3, col('pom'), '#111', 1.8);
+  g.strokeStyle = col('trim'); g.lineWidth = r * 0.34; g.lineCap = 'round';   // fluffy brim
+  g.beginPath(); g.moveTo(hc.x - r * 1.0, hc.y - r * 0.22); g.quadraticCurveTo(hc.x, hc.y - r * 0.5, hc.x + r * 0.98, hc.y - r * 0.42); g.stroke();
+  g.strokeStyle = '#111'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(hc.x - r * 1.0, hc.y - r * 0.06); g.quadraticCurveTo(hc.x, hc.y - r * 0.34, hc.x + r * 0.98, hc.y - r * 0.26); g.stroke();
+  slStar(g, hc.x - r * 0.2, hc.y - r * 0.85, r * 0.2, col('star'));
+  slStar(g, hc.x + r * 0.45, hc.y - r * 0.68, r * 0.14, col('star'));
+}
+function slFace(g, hc, r, col, ex, ey) {
+  ellipse(g, hc.x + r * 0.1, hc.y + r * 0.3, r * 0.34, r * 0.22, col('cheek'), null);
+  ellipse(g, hc.x + r * 0.7, hc.y + r * 0.28, r * 0.24, r * 0.18, col('cheek'), null);
+  g.strokeStyle = '#111'; g.lineWidth = 2.4; g.lineCap = 'round';
+  g.beginPath(); g.arc(ex + r * 0.04, ey + r * 0.02, r * 0.2, Math.PI * 0.12, Math.PI * 0.88); g.stroke();   // closed, sleepy eye
+  g.lineWidth = 1.6; g.beginPath(); g.moveTo(ex - r * 0.12, ey + r * 0.16); g.lineTo(ex - r * 0.2, ey + r * 0.24); g.moveTo(ex + r * 0.04, ey + r * 0.22); g.lineTo(ex + r * 0.04, ey + r * 0.3); g.stroke();
+  g.lineWidth = 2; g.beginPath(); g.moveTo(ex - r * 0.18, ey - r * 0.3); g.quadraticCurveTo(ex + r * 0.1, ey - r * 0.34, ex + r * 0.3, ey - r * 0.22); g.stroke();
+  ellipse(g, hc.x + r * 0.6, hc.y + r * 0.56, r * 0.13, r * 0.1, '#7a2e3a', '#111', 1.3);
+}
+
+/* ---- the Lucid Dreaming stage warp: a portal opens, the stage becomes a cliff, the ground opens under the target ---- */
+function slCliffScene(g, S, t) {
+  const G = CONFIG.GROUND_Y;
+  const sk = g.createLinearGradient(0, 0, 0, G); sk.addColorStop(0, '#150f3a'); sk.addColorStop(0.55, '#3a2a7a'); sk.addColorStop(1, '#b46bd6');
+  g.fillStyle = sk; g.fillRect(0, 0, 960, 540);
+  for (let i = 0; i < 46; i++) {
+    const x = (i * 173 + 37) % 960, y = (i * 97 + 11) % 300;
+    g.globalAlpha = 0.45 + 0.4 * Math.sin(t * 0.07 + i * 1.7);
+    g.fillStyle = '#ffffff'; g.fillRect(x, y, i % 5 === 0 ? 4 : 2, i % 5 === 0 ? 4 : 2);
+  }
+  g.globalAlpha = 1;
+  circle(g, 760, 112, 64, '#fff0a8', '#e6d27a', 3);
+  circle(g, 740, 96, 12, '#e6d27a', null); circle(g, 780, 132, 9, '#e6d27a', null); circle(g, 772, 88, 6, '#e6d27a', null);
+  g.fillStyle = '#2a1f5a';   // far peaks and floating rocks
+  g.beginPath(); g.moveTo(0, G - 30); g.lineTo(90, G - 150); g.lineTo(170, G - 70); g.lineTo(260, G - 190); g.lineTo(360, G - 60); g.lineTo(450, G - 120); g.lineTo(540, G - 40); g.lineTo(640, G - 160); g.lineTo(760, G - 50); g.lineTo(860, G - 130); g.lineTo(960, G - 60); g.lineTo(960, G); g.lineTo(0, G); g.closePath(); g.fill();
+  for (let i = 0; i < 3; i++) { const bx = 150 + i * 330, by = 190 + Math.sin(t * 0.03 + i) * 8; ellipse(g, bx, by, 46, 11, '#3a2c24', '#111', 2); ellipse(g, bx, by - 6, 46, 5, '#4a8a4a', null); }
+  g.fillStyle = '#5a4636'; g.fillRect(0, G, 960, 540 - G);   // the cliff top and face
+  g.fillStyle = '#4a8a4a'; g.fillRect(0, G, 960, 10);
+  g.fillStyle = '#3a2c24';
+  for (let y = G + 26; y < 540; y += 24) for (let x = ((y / 24) % 2) * 40; x < 960; x += 80) g.fillRect(x, y, 70, 3);
+  g.fillStyle = '#8a6d54'; for (let x = 20; x < 960; x += 130) g.fillRect(x, G + 12, 26, 4);
+  if (S.hole > 0) {
+    const hw = 104 * S.hole, x0 = S.x - hw, x1 = S.x + hw;
+    const vg = g.createLinearGradient(0, G, 0, 540); vg.addColorStop(0, '#2a1a4a'); vg.addColorStop(1, '#05030f');
+    g.fillStyle = vg; g.fillRect(x0, G, hw * 2, 540 - G);
+    g.fillStyle = '#4a8a4a';
+    for (let x = x0; x < x1; x += 18) { g.beginPath(); g.moveTo(x, G); g.lineTo(x + 9, G + 12 + ((x / 18) % 2) * 6); g.lineTo(x + 18, G); g.fill(); }
+    g.strokeStyle = '#111'; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, G); g.lineTo(x0, 540); g.moveTo(x1, G); g.lineTo(x1, 540); g.stroke();
+    for (let i = 0; i < 9; i++) { g.fillStyle = '#ffffff'; g.globalAlpha = 0.4 + 0.4 * Math.sin(t * 0.1 + i); g.fillRect(x0 + 10 + ((i * 37) % Math.max(10, hw * 2 - 20)), G + 20 + ((i * 53) % 60), 2, 2); }
+    g.globalAlpha = 1;
+  }
+}
+function slDrawLucid(g) {
+  const S = game.slx; if (!S) return;
+  const G = CONFIG.GROUND_Y, cx = S.x, cy = G - 100, R = S.r, t = game.frame;
+  if (R > 2) {
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip(); slCliffScene(g, S, t); g.restore();
+    if (R < 1150) {
+      g.save(); g.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        const a0 = t * 0.05 * (i % 2 ? -1 : 1) + i;
+        g.strokeStyle = ['#7a5cff', '#b9a6ff', '#ffffff'][i]; g.lineWidth = 9 - i * 2.5; g.globalAlpha = 0.95 - i * 0.2;
+        g.beginPath(); g.arc(cx, cy, R + i * 5, a0, a0 + Math.PI * 1.1); g.stroke();
+        g.beginPath(); g.arc(cx, cy, R + i * 5, a0 + Math.PI * 1.3, a0 + Math.PI * 1.9); g.stroke();
+      }
+      g.restore();
+    }
+  }
+  if (S.warn > 0 && S.hole < 0.05 && R > 400) {   // the patch of ground that is about to open
+    g.save(); g.globalAlpha = 0.35 + 0.4 * S.warn;
+    ellipse(g, S.x, G + 4, 104, 14, 'rgba(5,3,15,0.7)', '#ff3b6b', 2);
+    g.restore();
+  }
+}
+
+/* ---- world entities ---- */
+const SL_ENT = {
+  slclaw(e, opp) {
+    e.t++;
+    if (e.t === 1) { Sound.play('sl_claw'); game.shake = Math.max(game.shake, 3); slDust(e.x); }
+    if (e.t > 28) { e.dead = true; return; }
+    if (e.t >= 6 && e.t <= 15 && !e.hit && opp && game.state === 'fight' && opp.invuln <= 0 && opp.state !== 'ko' && !opp.hidden && !opp.held) {
+      const box = { x: e.x - 38, y: CONFIG.GROUND_Y - 150, w: 76, h: 150 };
+      if (overlap(box, opp.hurtbox())) {
+        const r = applyHit(e.owner, opp, { dmg: e.dmg, hitstun: e.last ? 34 : 17, blockstun: 14, kb: e.last ? 9 : 2.4, kbY: e.last ? -9 : 0, chip: true, heavy: e.last });
+        if (r) { e.hit = true; e.hitKind = r; if (r === 'hit') slShadowBurst(opp.x, opp.centerY()); }
+      }
+    }
+  },
+  slstreet(e) { e.t++; if (e.t >= e.life) e.dead = true; },
+  slpillow(e) {
+    e.t++; e.life--; e.vy += 1.6; e.y = Math.min(e.ty, e.y + e.vy);
+    if (e.life <= 0) e.dead = true;
+  },
+};
+if (typeof CX_BACK !== 'undefined') CX_BACK.add('slstreet');
+const SL_DRAW = {
+  slclaw(g, e) {
+    const dir = e.dir || 1, t = e.t, k = t < 7 ? t / 7 : t > 17 ? Math.max(0, 1 - (t - 17) / 11) : 1;
+    if (k <= 0) return;
+    const h = 150 * slEaseOut(k), gy = CONFIG.GROUND_Y;
+    g.save(); g.translate(e.x, gy + 2); g.scale(dir, 1);
+    ellipse(g, 0, 0, 46, 8, 'rgba(255,59,107,0.5)', null);
+    g.fillStyle = '#2a0f3f'; g.strokeStyle = '#111'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-15, 0); g.quadraticCurveTo(-10, -h * 0.5, -12, -h + 14); g.lineTo(12, -h + 14); g.quadraticCurveTo(10, -h * 0.5, 15, 0); g.closePath(); g.fill(); g.stroke();
+    circle(g, 0, -h + 10, 17, '#5a1a6a', '#111', 3);
+    g.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const a = -1.9 + i * 0.5, bx = Math.cos(a) * 12, by = -h + 10 + Math.sin(a) * 12, tx = Math.cos(a - 0.35) * 40 + 6, ty = -h + 10 + Math.sin(a - 0.35) * 40;
+      g.strokeStyle = '#111'; g.lineWidth = 8; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(Math.cos(a) * 30 + 8, -h + 10 + Math.sin(a) * 30, tx, ty); g.stroke();
+      g.strokeStyle = '#f2ecff'; g.lineWidth = 4; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(Math.cos(a) * 30 + 8, -h + 10 + Math.sin(a) * 30, tx, ty); g.stroke();
+    }
+    circle(g, 5, -h + 8, 3, '#ff3b6b', null);
+    g.restore();
+  },
+  slstreet(g, e) {
+    const dir = e.dir || 1, t = e.t, a = Math.min(1, t / 10, (e.life - t) / 12), gy = CONFIG.GROUND_Y, len = 600;
+    if (a <= 0) return;
+    g.save(); g.globalAlpha = a * 0.85;
+    g.fillStyle = '#1a0c2e';
+    const x0 = e.x0, x1 = e.x0 + dir * len;
+    g.fillRect(Math.min(x0, x1), gy - 4, len, 44);
+    g.fillStyle = '#3a2a5a';
+    for (let i = 0; i < 9; i++) g.fillRect(Math.min(x0, x1) + i * 70 + 10, gy + 16, 36, 4);
+    g.fillStyle = '#0a0614';   // picket fence silhouette
+    for (let i = 0; i < 12; i++) { const fx = x0 + dir * (60 + i * 46); g.fillRect(fx - 4, gy - 62, 8, 60); g.beginPath(); g.moveTo(fx - 4, gy - 62); g.lineTo(fx, gy - 72); g.lineTo(fx + 4, gy - 62); g.fill(); }
+    g.fillRect(Math.min(x0, x1), gy - 44, len, 6);
+    const lx = x0 + dir * (len - 70), flick = (Math.floor(t / 4) % 7) === 0 ? 0.25 : 1;   // street lamp that flickers
+    g.fillStyle = '#0a0614'; g.fillRect(lx - 4, gy - 220, 8, 220); g.fillRect(lx - 4, gy - 222, dir * 30, 6);
+    g.globalAlpha = a * flick; circle(g, lx + dir * 30, gy - 208, 9, '#ffe27a', '#111', 2);
+    g.globalAlpha = a * flick * 0.25; circle(g, lx + dir * 30, gy - 208, 46, '#ffe27a', null);
+    g.globalAlpha = a;
+    for (let i = 0; i < 3; i++) {   // eyes in the dark
+      const ex = x0 + dir * (150 + i * 150), ey = gy - 150 - (i % 2) * 30 + Math.sin(t * 0.1 + i) * 4, on = ((t + i * 11) % 40) < 30;
+      if (on) { circle(g, ex, ey, 4, '#ff3b6b', null); circle(g, ex + 14, ey, 4, '#ff3b6b', null); }
+    }
+    g.restore();
+  },
+  slpillow(g, e) {
+    g.save(); g.translate(e.x, e.y);
+    g.fillStyle = '#f6f1ff'; g.strokeStyle = '#111'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(-90, -28); g.quadraticCurveTo(0, -52, 90, -28); g.quadraticCurveTo(104, 0, 90, 28); g.quadraticCurveTo(0, 52, -90, 28); g.quadraticCurveTo(-104, 0, -90, -28); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = '#cdbfff'; g.lineWidth = 3; g.beginPath(); g.moveTo(-76, -20); g.quadraticCurveTo(0, -42, 76, -20); g.stroke();
+    slStar(g, -34, 2, 11, '#ffe27a'); slStar(g, 30, -4, 8, '#ffe27a'); slStar(g, 54, 12, 6, '#b9a6ff');
+    g.fillStyle = '#cdbfff'; for (const sx of [-1, 1]) for (const sy of [-1, 1]) { circle(g, sx * 94, sy * 24, 6, '#cdbfff', '#111', 2); }
+    g.restore();
+  },
+};
+
+/* ---- move handlers ---- */
+Object.assign(MOVE_HANDLERS, {
+  /** Four shadow claws march up the street. Each claw that connects pulls the next one onto the victim. */
+  slNight: {
+    update(f, m, opp) {
+      const d = m.def, D = m.data;
+      f.vx = 0;
+      if (m.frame === 1) {
+        D.claws = [];
+        Sound.play('sl_night');
+        game.tint = { r: 44, g: 8, b: 64, a: 0.34, t: d.startup + d.active + 20, max: d.startup + d.active + 20, label: '' };
+        game.entities.push({ type: 'slstreet', owner: f, x0: f.x + f.facing * 30, dir: f.facing, t: 0, life: d.startup + d.active + 14 });
+      }
+      const gap = d.gap;
+      if (m.frame >= d.startup && (m.frame - d.startup) % gap === 0) {
+        const i = (m.frame - d.startup) / gap;
+        if (i < d.claws.length) {
+          const prev = D.claws[i - 1];
+          const follow = prev && prev.hit && opp && opp.state !== 'ko';
+          const x = clamp(follow ? opp.x : f.x + f.facing * (d.first + i * d.step), 60, 900);
+          const e = { type: 'slclaw', owner: f, x, dir: f.facing, t: 0, i, last: i === d.claws.length - 1, dmg: d.claws[i], hit: false, threat: true };
+          D.claws.push(e); game.entities.push(e);
+        }
+      }
+    },
+  },
+  /** The stage becomes a cliff. If you are on the ground under the dark patch, you fall and drop back in. */
+  slLucid: {
+    update(f, m, opp) {
+      const d = m.def, D = m.data, G = CONFIG.GROUND_Y;
+      f.vx = 0;
+      if (m.frame === 1) {
+        D.x = clamp(opp.x, 120, 840);
+        game.slx = { owner: f, x: D.x, r: 0, hole: 0, phase: 'open', warn: 0 };
+        Sound.play('sl_portal');
+        game.tint = { r: 20, g: 10, b: 60, a: 0.26, t: d.startup + 90, max: d.startup + 90, label: '' };
+      }
+      const S = game.slx; if (!S || S.owner !== f) return;
+      if (m.frame <= d.startup) {
+        if (m.frame < d.startup - d.warnFrames && opp.grounded) D.x = lerp(D.x, clamp(opp.x, 120, 840), 0.12);
+        S.x = D.x; S.r = 1300 * slEaseOut(m.frame / d.startup);
+        S.warn = m.frame > d.startup - d.warnFrames ? (m.frame - (d.startup - d.warnFrames)) / d.warnFrames : 0;
+        if (m.frame % 6 === 0) slZ(f.x + f.facing * 14, f.y - 226 * f.ch.scale, false);
+        return;
+      }
+      const k = m.frame - d.startup;
+      if (k === 1) {
+        D.caught = game.state === 'fight' && opp.grounded && !opp.plat && opp.state !== 'ko' && !opp.hidden && !opp.held && opp.invuln <= 0 && Math.abs(opp.x - D.x) < d.catchR;
+        if (D.caught) {
+          opp.held = true; opp.heldBy = f; opp.move = null; opp.hitstun = 0; opp.blockstun = 0; opp.crouching = false;
+          D.ox = D.x; D.vy = 0; S.phase = 'fall'; Sound.play('sl_fall');
+          addText('LUCID!', { x: D.x, y: 150, size: 40, color: '#b9a6ff', dur: 50 });
+        } else { S.phase = 'miss'; addText('...NOTHING HAPPENED', { x: f.x, y: f.y - 250, size: 20, color: '#cfc4ff', dur: 50, rise: 0.4 }); }
+      }
+      if (D.caught) {
+        if (k >= 1 && k < d.fallFrames) {
+          S.hole = Math.min(1, k / 8);
+          D.vy += 1.15; opp.y += D.vy; opp.x = lerp(opp.x, D.x, 0.3);
+          opp.forcePose = 'hit'; opp.rot = -f.facing * k * 0.15;
+          if (opp.y > G + 330) opp.hidden = true;
+        }
+        if (k >= d.fallFrames) {
+          const c = (k - d.fallFrames) / 20;
+          S.r = 1300 * (1 - slEaseIn(c)); S.hole = Math.max(0, 1 - (k - d.fallFrames) / 8); S.phase = 'close';
+        }
+        if (k === d.fallFrames + 20) {
+          game.slx = null;
+          slRelease(opp); opp.y = 40; opp.vy = 2; opp.vx = 0; opp.x = clamp(D.ox, CONFIG.STAGE_LEFT, CONFIG.STAGE_RIGHT); opp.plat = false; opp.noPlat = false;
+          applyHit(f, opp, { dmg: d.dmg, hitstun: 44, blockstun: 0, kb: 2, kbY: 0, heavy: true, unblockable: true });
+          Sound.play('sl_land'); addText('BACK TO REALITY', { x: opp.x, y: 120, size: 26, color: '#cfc4ff', dur: 50 });
+        }
+      } else {
+        if (k >= 4) S.r = 1300 * (1 - slEaseIn((k - 4) / 16));
+        if (k === 20) game.slx = null;
+      }
+    },
+    total(m) { const d = m.def; return d.startup + (m.data.caught ? d.fallFrames + 24 : 22) + d.recovery; },
+  },
+  /** THE SLEEPWALKER: he walks in his sleep, arms out, and cannot be stopped. Whatever he touches gets a dream beating. */
+  slWalk: {
+    update(f, m, opp) {
+      const d = m.def, D = m.data, G = CONFIG.GROUND_Y;
+      if (m.frame === 1) {
+        D.phase = 'walk'; D.walked = 0;
+        game.tint = { r: 18, g: 10, b: 70, a: 0.4, t: 200, max: 200, label: '' };
+        Sound.play('sl_lull');
+      }
+      if (D.phase === 'walk') {
+        D.walked++; f.vx = f.facing * d.speed; f.walkPh += 0.2;
+        if (D.walked % 14 === 0) slZ(f.x + f.facing * 10, f.y - 226 * f.ch.scale, true);
+        if (D.walked % 5 === 0) spawnParticle({ x: f.x - f.facing * rand(0, 20), y: f.y - rand(20, 190), vx: -f.facing * rand(0.5, 2), vy: rand(-1, 0.2), life: 22, size: rand(3, 6), color: pick(['#ffe27a', '#b9a6ff', '#ffffff']), type: 'glow' });
+        const dx = (opp.x - f.x) * f.facing;
+        const ok = game.state === 'fight' && opp.grounded && !opp.plat && opp.state !== 'ko' && !opp.hidden && !opp.held && opp.invuln <= 0 && Math.abs(opp.y - f.y) < 24;
+        if (ok && dx > -12 && dx < 70) {
+          D.phase = 'combo'; D.g0 = m.frame; f.vx = 0; f.forcePose = 'cast'; f._slFP = true;
+          opp.held = true; opp.heldBy = f; opp.move = null; opp.hitstun = 0; opp.blockstun = 0; opp.crouching = false; opp.forcePose = 'hit';
+          Sound.play('sl_grab'); addText('...zzz', { x: f.x, y: f.y - 250, size: 24, color: '#cfc4ff', dur: 40, rise: 0.5 });
+          D.endAt = 9999;
+        } else if (D.walked >= d.maxWalk || f.x <= CONFIG.STAGE_LEFT + 2 || f.x >= CONFIG.STAGE_RIGHT - 2 || dx < -120 || game.state !== 'fight') {
+          D.phase = 'wake'; D.endAt = m.frame + 34; f.vx = 0; f.forcePose = 'slyawn'; f._slFP = true; D.noArmor = true;
+          Sound.play('sl_yawn'); addText('...HUH?', { x: f.x, y: f.y - 250, size: 24, color: '#ffe27a', dur: 40, rise: 0.5 });
+        }
+        return;
+      }
+      if (D.phase === 'combo') {
+        const k = m.frame - D.g0;
+        f.vx = 0;
+        const foe = () => { opp.x = clamp(f.x + f.facing * 58, CONFIG.STAGE_LEFT, CONFIG.STAGE_RIGHT); opp.vx = 0; opp.vy = 0; };
+        const bail = () => {   // a KO (or time out) in the middle of the combo
+          slRelease(opp); D.phase = 'end'; D.endAt = m.frame + 20; D.noArmor = true; f.forcePose = null; f._slFP = false;
+        };
+        if (game.state !== 'fight') { bail(); return; }
+        if (k < 62) foe();
+        const hit = (dmg, pose, opts) => {
+          f.forcePose = pose; f._slFP = true;
+          applyHit(f, opp, Object.assign({ dmg, hitstun: 24, blockstun: 0, kb: 0.4, kbY: 0, unblockable: true, noScale: true, noBlood: true }, opts || {}));
+          slFeathers(opp.x, opp.centerY(), 10, 5); Sound.play('sl_whump');
+          if (opp.hp <= 0 || game.state !== 'fight') bail();
+        };
+        if (k === 8) hit(d.hits[0], 'jab');
+        else if (k === 22) hit(d.hits[1], 'cross');
+        else if (k === 36) { hit(d.hits[2], 'highkick'); if (D.phase === 'combo') opp.y = G - 40; }
+        else if (k > 36 && k < 62) { opp.y = Math.max(G - 150, opp.y - 4.5); opp.spinX = Math.cos(k * 0.5); opp.forcePose = 'hit'; f.forcePose = 'uppercut'; if (k === 46) Sound.play('sl_zzz'); }
+        else if (k === 62) {
+          opp.spinX = 1; f.forcePose = 'raise';
+          game.entities.push({ type: 'slpillow', owner: f, x: opp.x, y: -90, ty: opp.y - 30, vy: 4, t: 0, life: 26 });
+          Sound.play('sl_portal'); addText('SWEET DREAMS', { x: opp.x, y: 150, size: 30, color: '#cfc4ff', dur: 50 });
+        } else if (k === 82) {
+          slRelease(opp); opp.y = Math.min(opp.y, G);
+          const r = applyHit(f, opp, { dmg: d.hits[3], hitstun: 64, blockstun: 0, kb: 9, kbY: -10, unblockable: true, noScale: true, noBlood: true, heavy: true, xray: true });
+          slFeathers(opp.x, opp.centerY(), 46, 9); Sound.play('sl_slam'); game.shake = Math.max(game.shake, 16); game.flash = 6;
+          D.phase = 'end'; D.endAt = m.frame + d.recovery; D.noArmor = true; f.forcePose = 'slyawn'; f._slFP = true;
+          if (r) addText('NIGHT NIGHT', { x: opp.x, y: 190, size: 36, color: '#ffe27a', dur: 60 });
+        }
+      }
+    },
+    total(m) { return m.data.endAt || 260; },
+  },
+});
+
+/* ---- FATALITY: the portal opens and the ground goes ---- */
+Object.assign(FATALITIES, {
+  sweetDreams: {
+    name: 'SWEET DREAMS',
+    update(F) {
+      const { w, l, t } = F, dir = l.x >= w.x ? 1 : -1, G = CONFIG.GROUND_Y;
+      if (t === 1) {
+        w.facing = dir; w.x = clamp(l.x - dir * 170, 60, 900); l.held = true; l.heldBy = null; F.x = l.x; F.vy = 0;
+        game.slx = { owner: null, x: l.x, r: 0, hole: 0, phase: 'open', warn: 0 };
+        Sound.play('sl_lull'); Sound.play('sl_portal');
+        game.tint = { r: 18, g: 10, b: 70, a: 0.4, t: 300, max: 300, label: '' };
+      }
+      const S = game.slx;
+      w.forcePose = t < 120 ? 'raise' : 'victory';
+      if (t < 60) l.forcePose = 'dizzy';
+      if (S && t <= 50) S.r = 1300 * slEaseOut(t / 50);
+      if (S && t > 50 && t < 150) { S.r = 1300; S.hole = Math.min(1, (t - 50) / 10); }
+      if (t === 62) { Sound.play('sl_fall'); l.forcePose = 'hit'; }
+      if (t > 62 && t < 150) {
+        F.vy += 1.0; l.y += F.vy; l.x = lerp(l.x, F.x, 0.3); l.rot = -dir * (t - 62) * 0.1;
+        if (l.y > G + 330) l.hidden = true;
+      }
+      if (S && t >= 150 && t <= 176) { S.r = 1300 * (1 - slEaseIn((t - 150) / 26)); S.hole = Math.max(0, 1 - (t - 150) / 8); }
+      if (t === 150) { l.state = 'ko'; l.rot = 0; }
+      if (t === 176) { game.slx = null; addText('SWEET DREAMS...', { x: 480, y: 170, size: 34, color: '#cfc4ff', dur: 90 }); }
+      if (t === 190) fatalityTitle();
+      return t >= 340;
+    },
+  },
+});
+FATALITY_TITLE_AT.sweetDreams = 190;
+
+ADLIBS.sleep = {
+  pre: ['Five more minutes.', 'You will feel sleepy soon.', 'Counting sheep. You are the last one.', 'Shh. Nap time.'],
+  win: ['Night night.', 'Sleep tight.', 'That was a good nap.'],
+};
+
 SFX_SAMPLES.fatality_title_rainy = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAFhpbmcAAAAPAAAALAAAFdcAFBQZGR0dISEhJiYpKS0tNTU1Pz9HR05OVFRUWlpfX2VlZW5ud3d9fYGBgYaGi4uRkZiYmJ+fpKSpqamysri4vr7ExMTKys/P1dXZ2dne3uPj6Ojo7Ozw8PX19/f3+/v+/v//AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCbwAAAAAAABXXvgCmDgAAAAAAAAAAAAAAAAD/85DEAAEQAlygAAADsPdIfpUFa3W66222gMAVABnwtQwgLTySrM5SBj30FlC8pHsu+cc6GQSKVLaOxOLhwj5hCPnTLykIkivqwUeRa6+9WCLwOW8GfnlyjvTIAHZ/1fXv/3y/l4ZatemoS6ragd///29t2wADCMES11MS5SuGAjMpxiys43bzM7lx3Ek2DATQlNRnICIILILwdYR//le6XEioTZ8lOMTLDzUtDOdz0eH9KQHIR+zs6sxGXZt5mR5xMoaAi8aYIo9/sQLbQBh9rbsB0gUQBILB3KCrf+5nlGvC6wGeQkGjQs0+HhMVQCo+meYZMXIYNQWTc6uLPYSOjySgXYL/80DE8xapempeGYYVwUS1iByGiy1DQkCjQkbpC1AoG3+skoD4DAsbkEAhrez9UAuz1onGh8KlgUAMuFAssJnChZgMNQxrD5GYhsUCKJoj62JtlBEq74n3DyxUcGBUkUUPI1gAGv21u//zQMTzF3qmdl5IRkEBJdMLL4GiON563m9h1//87CfB1GKaGyTzjZWx8OkfPTvWzemW5JmxHTlKDZWu3KaEXH+f8pdTzpyA5L8r+Vdid+V1beGK2DuNLgPbQALrI3IAsqfRJPEoiQXi//MwxPASQCZyXjDEAJCv/DulFdGF87oRYRxADCeXEAyaPj2OATADczElhdRww41s641KWBSfWN0CJw0eNlzZ4SKqIt1mv9bb+Aya42fJ//NAxOgRQCJuXjJEAAFDJ+I31DAKhPUCb8tYgZfWwu6Xjn4spw9yFqtWSF/JgqEGd5B2eEYJxv+cig01h49iltO68DqMA6NmerXZROhWUUJHgEVFaw+SBt4UCDQoOkl3NG3krdTpsEL/8zDE/hQ6xm5eSAaNJ58QIXl1MbzZtrIIQFCZGGHQEAEFSdGjYQRJyDEbaBu34Rk7e8jbYLk6YJmiBG2QGJlCSoJChiIM5UB6h6iZj23/8zDE7hFQ+mpeSASsct4UzyPXV1K6ZyCm+AvhG0KTkBkhuiNFIq4UOeIdDJKvNSaVidPM/x8ibnAVVTSQND8Qo7R6EgXwyFAoH8NsWSH/83DE6Sgq3mZcS9MIabcWCLpOR9KNmT8ZTrySOhCCCKFFXa2dNF+HQNwcCfN0jROCfEkNEtyeTj5tNBmUQVM341cKEYK66xUekBh0rxQF+NnC6V/6Jet1anEeBh8SAvMtqcTDJ27ajgNBmNxRwnh6HQqEsoIDxTHAkR/ljP0hRqpUV4wzjOdXDcEIMQ6jpQYkiAFvON5lkeXh4IWf/8H1MVeF1jNIADilFkNGSpAqJaQDZIDIev/zgMTxNqMKgx57H8RYRwogjSbwhQtPW7oIkrLEmt5lsq5lJj6pYkPtvJI6xB7oPSRIGiyE6kwuRuDwqNoBZQqQMNoyFqesVNpNpDWTlGO1aCbO1sZ7df35Rin6is2z2GhRZaBk2y/WjjdsRW9yQMVuKEclMYTRoVhsmgcRitVJNCnGM7ZDCv/+8DvQkba0qIA4hgUooifZBIpacps0IIJ5mTJYJtJo72LbY/q2y09z7jXaKYGWZhktGFuUrIcgJD7mweW4KmTpOx+qSh4RLQ//83DE2SU68ob2YZKUdPbpj/JLa297FTdxR8/czCimMaUEgE9JSokRMSqaP+r3e/7STq3ukOkEKXEC5UoIEYjQD02nyYn9Lf/yEE5nhDRYZUkpjlsvVkIDp0aoGnGwEGZNmCjGfIpFKMIntswSSyeGHHtYXXLl1I/kyY7lEEW+C1zJ5dQnlE3nvDTOU1UR9p2qRmpk6sYEMVCujq81HVe6ldWkq5zf/d7++Q9VcpXyy6cqUPxJeP/zYMTtIHL2ikYxkzyy9ZS+5aqf/XfNmAkqASOGUdDMb1OMdw26XAaazFBDONkw1lENfNDKBc5YqOfJAsLjQYxoiAlTQuccmmpbz7vbVpbMu3jYfmvxdVlUkcmcZhYlj1IyVfXrS1DcE4yRin9L+9LdlNoG5WY3Qtlh3+c894dI2KopkDIalP3Tl/f2r1sHeaPPf2qAASZzI/ml/P/zUMT6HBKqpxLRiu0J5yl5Az4bmU345L87M0/0uxwpu7wpqbPn42TIBPMUqVE/yl5lYKAtVv6GNfQz3M5jGcKAsVCovje/4UCnKZRTcURwL/Cpu/lvN5xv9Rf/HfFhcO6C0je1ByJVl1AQEAADFm61YAAC5JiTAdQpg/ySTiSuAcT/81DE/iASVqJe5sZVGAufrrln/b/Eggf///62P/9vLlheGyB40Ta3ue7G2UfEssOECQPCoADm1N7PzDvM2XAIEcCouAMAME5cSwfiWDgSP/////PmKezsTkVYUXVIZ6h5d3e7NBApNOABUb2lwTIU1jGCfUquChmDh5gBiA4HBMUa//NAxPIX2WKuf1gQAZmoQMfFCBy6oQRuCew1hi7pOMv2HoebZ2ZQ9Mpkr3vwrjcpdipF38ljBGByJnbcGCPRJV8Mlf6blQJEuRrDvQbKlxPxLGnVJrHGKUEtsV6aB63bCvVrv3hAjVH/81DE7RpjBpL/jzgFqt5pE9SxmrUwvbkOuRemsXp+lgNRt+3pWAgtlLE6Zk7sXYw7cchimnb/y23Fo/Us1qd+KevyV9lsRiNXVM/cBy7G/FX7+Y9838sznfnZub7YqW8sa+Han/9jHOzauW70/PU1ex1Cg62WiHkIKeAkXIMaOZEm//OAxPg6AxKjH5rBAIaIIW/EJESIX7qYYIXGxbqrkio0ik4Xo8x5Lhn7CDEBmOWroGHoHcY0hzCqRZAsHhQ4XVltRoVjxcNCPD5zhgeIGM2fMTEgkvnzhTd01GqBdKRETZazxokeQSKiSCV66G179aS1pLsk3fr9v621VdSDoMbpcD6Sj/ap4AQeOtJIooWLWkLV8C/qUTYMTL5y+2Ux9/K4K6G5IcHOavyVQuvvYgZa7vthaa1LM6s0lJ/Hhyok4sKomGorCTNv08QXEFW4xv/zcMTTJAJGvx/amADlfl6v11VJXV0HI6bPua2+xD1ex3Oe1KKNZwWfM/cam8xQwkbE2Wk+BPzUzQDjsp6swgeVqvQNh9a7UNplxoTwvUkHkEvvVGmSHKaOZn6Ln+ZUi9ms3s296h110ZdPPeoozwzUUUjkCMbI+zpRaudKKHQrrf//36vPRTu4uOUIPB+xnKijqWrqoVgm4Ek+APQlQC90xsZABAy9ohZCvN/bxMmqdCoXZLjT//NQxOwZOlbKVsPKXHasaxKBDkZY0gijAYkTaFIgQJqkXj1WKNBt4JtLIGjNZUNjzJoHQ+JVKfDjQUYDgHjLv61LKiAKip8NJEi03ZEWSipiUncJJcDeXlxCCPRB/mcC8JOqNtpgIymU+HQhmVKmkPjxoKGuXlYVQ/fvlU4P3CiWI//zQMT8GVJeyjbDxHxsJsKVnuZWx7/M//owUqBXRAgNi3VWPejPdFRzyUe3/6+qTFvbNsCR/WQqoSqAAn5Bb4FupT1EjgX9e96RvEIRI0QbD7YBksPX4S4NYDFFmz0rFu60kmBLVLis//NAxPEY0NLOHhvSGHt4Hlx1esW9bnrNf2VrNFpVisZ//o6sVmI7sruvSy0VHKZ0dK0vTOy6bqZ0IiDyjEYGYx0ESsLMgvT3NWugAC+AAIJH2xiOBB0UArpsUtnIfDL1y4oyUKCZohP/80DE6BcSZs3+eMUolYS4LhwCXkQNtZZ2S6Ktc4/sScseGoOosI6z3G3u7IG1s72gcFzxI4Hm0fsVnf+XoYfBTDYJAieaDo2AwjgFFCckk5gUAKlJYoSD5WTR9pql4p5vv1/Wz1P3Mv/zUMTmG0Juxl7DCrQ0Gs04XVxIsiVd4udEraXvY5BgqKWAADfgAKgT12gZGSsHv2rBDdBDYFNQtrVUtDKGAVTFq8ENopLLKo/j0uVP9p4HZbGb1JQRn7aX6K7tWpQ1+momw2G20FqUwnUKUtOlpyct////ezr3jaZhC9Fbr6+LUeH/82DE7iNqcpkc2VNIAgzDHwUIUIdtp2ZfO/T/TqJjk4ZxQmiTFxhibpX89zJe2JjtKggAgP8gEcBlYoUyDUwBaVM5r+CuFNKuFaDGfQobCQZRRswJ62xmSNn+E+1i9SRDqXRcR6oLMoAnHh8D5RlGwlyrxR1tMN/09PKSSUNNJOBlJJqxYsDosdOyVTuiu0ooqwNEqP6BXbVVBdv/82DE7yEKaqkeykdNpekreBNM/bMF6iO51lkO8qaBd3HCYlR2atLLqvN46zpcQIcKSk3Y1E6xjpMKPqJ34uJReiv/uQU8oNFY////+NRIqDov/ihxf/8OGwsm2jgXrhX2tf5egz4qvgre1QZzhmqErUi0rLtZAVMFxmOEMDEwzdUNRZmkYYsSYsO1h2xIM/qdbaL7gFYgUFLKAYj/80DE+RnJVrm+y9BcRtbIU/843C4NhbSQsz/eakEJYni2kxgM72GqznSz9RuSTP9zkyxstDrcpkuwSrFmWQ/EJhtkaCzvpy4Ns2WTVY7Y4KxFnWyajvTrV67suHenloi2/zvwPHYJt//zQMTsF9DKrR9ZGAEmFYrE/tpeRFeq+jI91hD7x59R3lX7KrIbK8ZJr9+zw2NuWIc+7/3hRI6EeE8jKM/FBEj7+IG6Q91fKzMS7KrH3fLm78bJQT6GcoHUknujNlIgaWEAKDhaZBM8//OAxOcyiwqzG5p6IZM8FfqOa5Z3SGgl+7pnQ2WmX+IWepveestzx8BQWGkiQeXV18z91+z6xS5JJqXfHF//9/rX8Na01K1Ssqrf819f/8CtHCnDKojVNpyamQFzcBX0LXiYiGmteh0gKceWGT0o1PmFFgCQIcztrnT7y+y0p+O0d9w3cl0YOCb8YJuLJf1ItL5vqfiyxoxw4FhpkniwSizu6xjUXQuOOrWH/T/q6k5sqixCA2dyd6UuR/311X45dw0r8vys9ajjN71ZPGi6Ev/zUMTfGNK2wn3JQAGiBXvJfAZeBn2llZhUsJSZmDJiEwBpiCEkjzmb0jwbWV1lba/Yj6O7e/yIqBNresjRc3aA4v5K+P/5Xjn4V14Qk7xQDaY88BAPkxIIgfbu33dfzNey/aDR0W0XHBNk8L6XL4+Rds65Fkc3/XKPrg7vqgAF4p7/81DE8B5iRrse2gbx5oBBnAv2YUsIKzy2GTww1sBDbeWo+luWuHg6IyxPdmsZwhh5YtjdGCCHtchCtQMLHNdiq7lf+sLt/23SHIUsbDSIYIkZKKTp146zGbLWmQmEgUFWGIbaDKyr7T3/nQCVS4XSSPCuMAgFnKIABV4vL4AOtAt4//NQxOscYeKzFt6QOUGkA8IosmJIepxGUWFZ7HUaKcNHlCMTCD2tBokOLPNWbRYxu9LcPf/8RM///LMxSiMeKFnA2COJ2sel9P////DfzcRE/KecpDo118Itda1K3Iy8e7U7EtTOUPrBtE9wqgARYeMrAJWcDPsMCg8c6XIjwIzNM//zUMTuG7Fmqn7aEvBpr1M9Mh/clpT0EA5kFGyxePxyyrXy3fM///Np/8TNQhIyDlBaouISEUUTI6Ork6z19p/nqbWJLkdz6nzJ8+UjNoawrbwSRDq6mdBU2IiYZ1UAN+Gm6oCVnApqFsgJQAvMxBIDwZJ5pNRxImmczFaWqNPGMjf/80DE9BpSdqJ+3hApJ2LMoZy0Fafyqb6us0sCKGFCnChSCkIUKY7f0tLyqhwpnN0T3cvolnu4VmO5SGBoLEoKUOGuuvpImCrUmTABhYaLnMp2cCSFqhEUMosH0cVvuhjpbuRsJHV6uP/zUMTlGWpWnn7aBrz7cs1uhssfrftnA4p5y7ia7HVr7n3vcVKky0nlrRQqRBgyOGrZH/lAXBZpZ8wABhi/6XQdMHXUqmAGl2aJjtSO8Bscqc0TSLQkJj0jaOakYqstxQtKNItZzNLp51M6hHsSEWDBIPbSdVQEbTy9GtXm9EilDFn/80DE9BhCVpZ+wkQ4/9LpocM0UilVzpX//+voyIRTKzLmoirr1u4PVMzDSr91UQaFVXla3LLwFLHdTCSrMxU/K8bzXxekyKMSiHImBxSMI3qW3Yj0pBMClkzQ/1up3ZjRg2YVBADBhf/zQMTuFUlWkx5ITEDZPRCsXMDU5iiJiWSn/T6rqzht3dVU5k+QzkXWGOqXinqV5AAIZmZ4eyR24COpNqIB9TAtA340HXFkTCWkVSYKvfyPjsCMGRbVQoCRRzT8p7XJiK+tLJnLYGMX//NAxPMXWq6PHkjFGYZIKlnjtUTJuVY6vaYLCYODwmOIgEuODh7rGlHA00ZeukF7b6B9pZIB5qEZZJc8mQAUz5VDN+SlkiZaWb/nIgriKhpqjMNnSlOejMcYgyqAthIBaLhFJAiASwv/80DE8Bc6poceSMTZmtJFGoVlkIZrU/HL7r3HSqr6AsoFA2+1ugCip2IZc6TVfEf/u//88qPI73XBMpNThnI/uSHhl+p0vucy37y/StKNP5n/Py83KFlS/JGoWDDlPKBIj37FT9Niuv/zQMTuFiFmex5JhlQv+2oAFpgSYc7Zf/YV//+XNQlbjyeRSshG8Uhyi960bx2N+XTAjmFvR/t1NPzc2kEOGsyTa7fNC0At1uoAzUXCaEwGR4d///6gIqpVIhBFwecJxBBJTC6HpUKR//MwxPAS4VJuXkgHBMKGQMeWOCrQkkUFWB0g0sYKwosG3zy0rQrNdttoAEhYEWRE8oJBFbf//joTO3D4EkRUoaeUtCqDwsBWT6RC0/Mk//NAxOURulZuXkhGfMSVC7I0VFmdZ1XVakwghoKaFUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8yDE+Q4xUm3+SAaVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MwxOcO8CJp/lrOAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MwxOwNKDZp/ioGAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MQxPcBOAZEoAgAAVVVVVVVVVVVVVVVVVU=";
 window.FK = { GP, GP_BTN, Arcade, BOSS, CpuBrain, game, CONFIG, CHARACTERS, STAGES, step, render, startMatch, startFatality, openSelect, openModeSelect, applyHit, Fighter, Net, Music, Sound, stageCanvasFor, drawCharacter, POSES, P, world, wctx, snapCanvas, CHAR_PAL, SPRITE_SHEETS, startWinner, startFinish, ADLIBS, SFX_SAMPLES, SFX_META, SFX_BUFFERS, moveListFor, openMoves, closeMoves, toggleMoves, movesBtnRect, DPAD, DPAD_PAD, dpadPadPos, TouchPad, TOUCH_UI, scrollWorld, cameraStep, stageLayersFor, CAM_MAX, CAM_START, WORLD_W, TV, Pad, PAD_TOP, PLAT, onPlat, onSlab, breakSlab, platReset, platDrop, platPullDown, ZOOM, zoomTarget, zmap, callout, CALLOUT_COL, DIRCTL, setDirMode, toggleDirMode, ARROW_UI, arrowBtnRects, arrowDirsAt, PAUSE_DIRBTN, MENU_DIRBTN, PAD_DIRBTN, PAD_PAUSE_DIRBTN, TOUCH_FADE };
 </script>
