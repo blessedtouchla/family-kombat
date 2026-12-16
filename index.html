@@ -101,11 +101,11 @@ const CONFIG = {
   KEYS: {
     // Player 1: W A S D to move, F = punch, G = kick, R / T = heavy punch / kick, V = ultimate
     p1: { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
-          LP: ['KeyF'], HP: ['KeyR'], LK: ['KeyG'], HK: ['KeyT'], ULT: ['KeyV'] },
+          LP: ['KeyF'], HP: ['KeyR'], LK: ['KeyG'], HK: ['KeyT'], ULT: ['KeyV'], BLOCK: ['KeyC'] },
     // Player 2: arrows to move, K = punch, L = kick, I / O = heavy punch / kick, ; = ultimate (numpad works too)
     p2: { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
           LP: ['KeyK', 'Numpad4'], HP: ['KeyI', 'Numpad5'],
-          LK: ['KeyL', 'Numpad1'], HK: ['KeyO', 'Numpad2'], ULT: ['Semicolon', 'Numpad6'] },
+          LK: ['KeyL', 'Numpad1'], HK: ['KeyO', 'Numpad2'], ULT: ['Semicolon', 'Numpad6'], BLOCK: ['KeyJ', 'Numpad3'] },
   },
   PAUSE_KEYS: ['Escape'],
   CONFIRM_KEYS: ['Enter', 'Space', 'NumpadEnter'],
@@ -193,6 +193,7 @@ const CHARACTERS = [
     // v6 NEW air special: Crop Duster (Fart Cloud motion in the air) drops a cloud on the floor below
     chains: [{ name: 'Toot Toot Kaboom', fx: 'toot', sfx: 'bigfart' }, { name: 'Flush Kicks', fx: 'flush', sfx: 'toilet_lid' }, { name: 'Plunger Party', fx: 'toot', sfx: 'fart' }],
     finisher2: { name: 'DOWN THE TOILET', type: 'downTheToilet', motion: ['D', 'B'], btn: 'HP' },
+    counter: { name: 'Brown Reversal', short: 'BROWN REV', dmg: 13 },   // block-counter: named counter after a perfect block
     ult: { name: 'BROWNOUT', type: 'brownout', dmg: 24, startup: 1, active: 60, recovery: 20, pose: 'moon' },
     fatality: { name: 'TOXIC FLUSH', type: 'toxicFlush' },
     ai: { far: ['s1', 's2'], mid: ['s3', 's1', 's5'], close: ['s3', 's4', 's5'] },
@@ -224,6 +225,7 @@ const CHARACTERS = [
             beam: { len: 520, grow: 40, thick: 26, y: -116, dmg: 1.4, hitEvery: 5, hits: 4, hitstun: 14, kb: 0.3, lastDmg: 3, lastKb: 8 } },
     },
     // NEW ULT: SINGULARITY - GENERATING... pulls the opponent in, 6 data strikes, then the OUTPUT COMPLETE blast (unblockable)
+    counter: { name: 'System Reboot', short: 'SYS REBOOT', dmg: 13 },   // block-counter: named counter after a perfect block
     ult: { name: 'SINGULARITY', type: 'singularity', dmg: 2, hits: 6, every: 7, finalDmg: 9, startup: 1, active: 110, recovery: 18, pose: 'cast', armor: true },
     fatality: { name: 'HARD REBOOT', type: 'hardReboot' },
     finisher2: { name: 'SYSTEM DELETE', type: 'systemDelete', motion: ['D', 'B'], btn: 'HP' },
@@ -256,6 +258,7 @@ const CHARACTERS = [
       s5: { name: 'Gale Force', type: 'projectile', startup: 10, active: 1, recovery: 16, pose: 'cast', sfxStart: 'whoosh',
             proj: { kind: 'gust', speed: 11, dmg: 6, w: 60, h: 92, y: -100, hitstun: 18, kb: 12, sfx: 'twister' } },
     },
+    counter: { name: 'Backdraft', short: 'BACK DRAFT', dmg: 13 },   // block-counter: named counter after a perfect block
     ult: { name: 'WHIRLWIND', type: 'whirlwind', dmg: 5, hits: 6, startup: 1, active: 30, recovery: 24, pose: 'spin' },
     fatality: { name: 'SPIN CYCLE', type: 'spinCycle' },
     finisher2: { name: 'GONE WITH THE WIND', type: 'goneWithWind', motion: ['D', 'B'], btn: 'HP' },
@@ -290,6 +293,7 @@ const CHARACTERS = [
             speed: 6.5, dmg: 13, hitstun: 28, kb: 9, kbY: -5, box: { x: 10, y: -150, w: 86, h: 56 }, fx: 'zoom', zoomHit: true, sfx: 'ed_zoom' },
     },
     // FINAL CUT (kept, now the highlight): RENDERING... bar on a timeline, then a full-screen razor cut
+    counter: { name: 'Reverse Cut', short: 'REV CUT', dmg: 13 },   // block-counter: named counter after a perfect block
     ult: { name: 'FINAL CUT', type: 'finalCut', dmg: 27, range: 660, startup: 1, active: 56, recovery: 18, pose: 'cross' },
     fatality: { name: "DIRECTOR'S CUT", type: 'directorsCut' },
     finisher2: { name: 'DELETED SCENE', type: 'deletedScene', motion: ['D', 'B'], btn: 'HP' },
@@ -314,6 +318,7 @@ const CHARACTERS = [
       s4: { name: 'Elastic Reach', type: 'clStretch', startup: 9, active: 16, recovery: 20, pose: 'cast', sfxStart: 'cl_boing', range: 520 },
       s5: { name: 'Razor Juggle', type: 'clJuggle', startup: 10, active: 20, recovery: 16, pose: 'throw', sfxStart: 'cl_juggle' },
     },
+    counter: { name: 'Punchline', short: 'PUNCH LINE', dmg: 13 },   // block-counter: named counter after a perfect block
     ult: { name: 'THE GRAND FINALE', type: 'clFinale', startup: 1, active: 150, recovery: 20, pose: 'victory', range: 340 },   // tent catches a grounded, non-blocking opponent within 340
     fatality: { name: 'BALLOON ANIMAL', type: 'balloonAnimal' },
     finisher2: { name: 'TIED UP IN KNOTS', type: 'tiedInKnots', motion: ['D', 'B'], btn: 'HP' },
@@ -336,6 +341,7 @@ const CHARACTERS = [
       s4: { name: 'Earth Rise', type: 'tkPillar', startup: 14, active: 18, recovery: 20, pose: 'raise', sfxStart: 'tk_rumble', range: 520 },
       s5: { name: 'Seed Pod', type: 'tkSeed', startup: 10, active: 1, recovery: 16, pose: 'throw', sfxStart: 'tk_seed', max: 3 },
     },
+    counter: { name: 'Thorn Lash', short: 'THORN LASH', dmg: 13 },   // block-counter: named counter after a perfect block
     ult: { name: 'FOREST CAGE', type: 'tkCage', startup: 1, active: 140, recovery: 20, pose: 'raise', range: 420 },   // roots erupt under a grounded, non-blocking opponent within 420 (x1.2 in BLOOM)
     bloomDef: { name: 'BLOOM STATE', type: 'tkBloom', startup: 1, active: 26, recovery: 6, pose: 'raise', dur: 480 },   // ULT when GROWTH is full
     fatality: { name: 'RECLAIMED', type: 'reclaimed' },
@@ -376,6 +382,7 @@ const CHARACTERS = [
             dmg: 12, crush: 18, range: 250 },
     },
     chains: [{ name: 'Drip Drop Splash', fx: 'splash', sfx: 'rn_splash' }, { name: 'Ripple Kicks', fx: 'wave', sfx: 'rn_wave' }, { name: 'Rain Storm', fx: 'storm', sfx: 'rn_storm' }],
+    counter: { name: 'Undertow', short: 'UNDER TOW', dmg: 9 },   // block-counter: named counter after a perfect block
     ult: { name: 'TSUNAMI', type: 'tsunami', startup: 1, active: 50, recovery: 18, pose: 'raise' },
     fatality: { name: 'MONSOON', type: 'monsoon' },
     finisher2: { name: 'FLASH FLOOD', type: 'flashFlood', motion: ['D', 'B'], btn: 'HP' },
@@ -415,6 +422,7 @@ const CHARACTERS = [
     },
     chains: [{ name: 'Pillow Fight', fx: 'feather', sfx: 'sl_whump' }, { name: 'Slipper Kicks', fx: 'feather', sfx: 'sl_whump' }, { name: 'Sandman Combo', fx: 'feather', sfx: 'sl_zzz' }],
     // The Sleepwalker: walks in his sleep, cannot be interrupted, grabs whoever he touches on the ground and gives them a dream beating (4 + 4 + 5 + 14).
+    counter: { name: 'Rude Awakening', short: 'RUDE WAKE', dmg: 13 },   // block-counter: named counter after a perfect block
     ult: { name: 'THE SLEEPWALKER', type: 'slWalk', startup: 1, active: 130, recovery: 26, pose: 'cast', armor: true, speed: 4.4, maxWalk: 100, hits: [4, 4, 5, 14] },
     fatality: { name: 'SWEET DREAMS', type: 'sweetDreams' },
     ai: { far: ['s1', 's1', 's6'], mid: ['s2', 's1', 's5', 's6'], close: ['s2', 's5', 's2'] },
@@ -429,7 +437,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[(Math.random() * arr.length) | 0];
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-const BUTTONS = ['LP', 'HP', 'LK', 'HK', 'ULT'];
+const BUTTONS = ['LP', 'HP', 'LK', 'HK', 'ULT', 'BLOCK'];
+const COUNTER_CFG = { perfectWindow: 6, counterWindow: 26, attStun: 32, cooldown: 40 };   // block-counter tuning (frames)
 const DIRS = ['up', 'down', 'left', 'right'];
 const GLYPH = { U: '\u2191', D: '\u2193', F: '\u2192', B: '\u2190' };
 const FONT = 'Impact, "Arial Black", "Helvetica Neue", sans-serif';
@@ -533,6 +542,7 @@ const Sound = {
       case 'hp': case 'hk': this.noise(0.14, 0.35, 900, 'bandpass', 0, 300); break;
       case 'hit': this.tone(190, 50, 0.13, 'square', 0.22); this.noise(0.09, 0.4, 1400); break;
       case 'bighit': this.tone(140, 30, 0.3, 'square', 0.3); this.noise(0.25, 0.6, 900); break;
+      case 'perfect': this.tone(1500, 2400, 0.12, 'triangle', 0.22); this.tone(2200, 3000, 0.1, 'sine', 0.14, 0.06); this.noise(0.06, 0.2, 5000, 'highpass'); break;
       case 'block': this.tone(1100, 700, 0.05, 'square', 0.12); this.noise(0.04, 0.2, 4000, 'highpass'); break;
       case 'jump': this.tone(260, 520, 0.12, 'triangle', 0.12); break;
       case 'whoosh': this.noise(0.22, 0.3, 400, 'bandpass', 0, 3000); break;
@@ -811,7 +821,7 @@ class PlayerInput {
         this.dirBuf.push({ d: d[0].toUpperCase(), t: frame });
       }
     }
-    for (const b of BUTTONS) if (newly[b]) this.presses.push({ btn: b, t: frame });
+    for (const b of BUTTONS) if (newly[b] && b !== 'BLOCK') this.presses.push({ btn: b, t: frame });   // BLOCK is hold-only
     // forget stale inputs
     this.dirBuf = this.dirBuf.filter((e) => frame - e.t <= CONFIG.MOTION_WINDOW + 4);
     this.presses = this.presses.filter((e) => frame - e.t <= CONFIG.INPUT_BUFFER);
@@ -850,6 +860,7 @@ const TOUCH_UI = {
     { btn: 'LK', label: 'LK', sub: 'KICK', x: 742, y: 490, r: 42, color: '#4dabf7' },
     { btn: 'HK', label: 'HK', sub: 'KICK+', x: 848, y: 470, r: 42, color: '#9775fa' },
     { btn: 'ULT', label: 'ULT', sub: '', x: 900, y: 262, r: 36, color: '#ffd23f' },
+    { btn: 'BLOCK', label: 'BLK', sub: 'BLOCK', x: 640, y: 440, r: 40, color: '#3ce0c8' },
   ],
   pause: { x: 480, y: 92, r: 20 },
 };
@@ -1109,6 +1120,7 @@ class Fighter {
     this.onFire = 0; this.flash = 0; this.combo = 0; this.ghost = 0;
     this.state = 'idle'; this.t = 0; this.walkPh = 0;
     this.crouching = false; this.holdBack = false; this.airAttacked = false;
+    this.blockHeld = false; this.blockOn = false; this.blockAge = 999; this.counterWin = 0; this.perfectFlash = 0; this.perfectCd = 0;
     this.headless = false; this.skeleton = false; this.xrayView = false; this.charred = false;
     this.hidden = false; this.rot = 0; this.spinX = 1; this.forcePose = null; this.alpha = 1;
     this.aiHeld = {}; this.held = false; this.heldBy = null; this.shrink = 1;
@@ -1132,7 +1144,7 @@ class Fighter {
   centerY() { return this.y - 122 * this.ch.scale; }
   isFree() { return this.hitstun <= 0 && this.blockstun <= 0 && this.trapped <= 0 && this.state !== 'ko' && this.state !== 'dizzy'; }
   /** Holding "back" on the ground while not busy = blocking. */
-  isBlocking() { return this.holdBack && this.grounded && !this.move && this.isFree() && !(this.laugh > 0); }
+  isBlocking() { return (this.holdBack || this.blockHeld) && this.grounded && !this.move && this.isFree() && !(this.laugh > 0); }
 
   /** Read the controller (human input or CPU) and return an action, if any. */
   readAction(inp) {
@@ -1156,6 +1168,7 @@ class Fighter {
       return null;
     }
     for (const p of inp.presses) {
+      if (this.counterWin > 0 && this.grounded && BASIC_BTNS.includes(p.btn)) { inp.takePress(p.btn); return { type: 'counter', btn: p.btn }; }   // block-counter: attack button inside the counter window
       if (p.btn === 'ULT') { inp.takePress('ULT'); return this.ch.bloomDef && this.growth >= 100 && !(this.bloom > 0) ? { type: 'bloom' } : { type: 'ult' }; }
       // specials are checked before plain attacks
       for (const slot of Object.keys(this.ch.specials)) {
@@ -1215,6 +1228,12 @@ class Fighter {
       platPullDown(this); platPullDown(this.opp);   // ultimates happen on the floor
       startCinematic(this, def.name);
       callout(this, def.name, { top: true, size: 44, dur: 95 });
+    } else if (a.type === 'counter') {
+      const c = this.ch.counter;
+      def = { type: 'strike', name: c.name, startup: 4, active: 4, recovery: 16, dmg: c.dmg, hitstun: 26, blockstun: 12, kb: 8, kbY: -6, box: { x: 18, y: -130, w: 74, h: 44 }, pose: c.pose || 'cross', sfx: 'hp', heavy: true, counter: true };
+      this.crouching = false; this.counterWin = 0;
+      callout(this, c.name, { size: 38, dur: 70 });
+      Sound.play('hp');
     } else if (a.type === 'bloom') {
       def = this.ch.bloomDef; this.crouching = false;
       callout(this, def.name, { top: true, size: 40, dur: 80 });
@@ -1261,6 +1280,15 @@ class Fighter {
     this.curHeld = held;   // v7: hold-to-charge / aim specials read this
     const fwd = this.facing === 1 ? 'right' : 'left', back = this.facing === 1 ? 'left' : 'right';
     this.holdBack = !!held[back] && !held[fwd];
+    this.blockHeld = !!held.BLOCK;
+    {   // block-counter: remember how long the block input (BLOCK or back) has been held, for perfect blocks
+      const on = !this.isCpu && (this.blockHeld || this.holdBack);
+      if (on && !this.blockOn) this.blockAge = 0; else if (on) this.blockAge++; else this.blockAge = 999;
+      this.blockOn = on;
+      if (this.counterWin > 0) this.counterWin--;
+      if (this.perfectFlash > 0) this.perfectFlash--;
+      if (this.perfectCd > 0) this.perfectCd--;
+    }
 
     const control = allowControl(this);
     platInput(this, held, inp, control);   // double-tap down drops through the balcony
@@ -1290,7 +1318,7 @@ class Fighter {
         const h = control ? held : {};
         if (h.down) {
           this.crouching = true; this.vx = 0;
-          this.state = this.holdBack && threatTo(this) ? 'cblock' : 'crouch';
+          this.state = this.blockHeld || (this.holdBack && threatTo(this)) ? 'cblock' : 'crouch';
         } else {
           this.crouching = false;
           if (h.up && game.state === 'fight') {
@@ -1299,8 +1327,8 @@ class Fighter {
             this.state = 'jump'; Sound.play('jump');
           } else if (h[fwd] && !h[back]) {
             this.vx = ch.walk * this.facing; this.state = 'walk'; this.walkPh += ch.walk * 0.06;
-          } else if (this.holdBack) {
-            if (threatTo(this)) { this.vx = 0; this.state = 'block'; }
+          } else if (this.holdBack || this.blockHeld) {
+            if (this.blockHeld || this.counterWin > 0 || threatTo(this)) { this.vx = 0; this.state = 'block'; }   // block-counter: stay planted during the counter window
             else { this.vx = -ch.backWalk * this.facing; this.state = 'walk'; this.walkPh -= ch.backWalk * 0.06; }
           } else { this.vx = 0; this.state = 'idle'; }
         }
@@ -1383,13 +1411,14 @@ const MOVE_HANDLERS = {
     update(f, m, opp) {
       const d = m.def;
       if (m.chain != null && m.frame <= d.startup && f.grounded) f.vx = f.facing * 7;   // chain launcher steps in
+      if (d.counter && m.frame <= d.startup && f.grounded) f.vx = f.facing * 6;   // block-counter: the counter steps in
       if (inActive(m) && !m.hit) {
         if (overlap(f.worldBox(d.box), opp.hurtbox())) {
           const c = m.chain != null && f.ch.chains ? f.ch.chains[m.chain] : null;
           const FX = { toot: 'brown', flush: null, data: 'plasma', wind: 'wind', razor: 'slash', splash: 'splash', wave: 'wave', storm: 'splash' };
           const wet = f.ch.id === 'rainy';
           const r = c ? applyHit(f, opp, { dmg: d.dmg * (f.ch.chainDmg || CONFIG.CHAIN_DMG), hitstun: d.hitstun + 10, blockstun: d.blockstun + 4, kb: d.kb + 3, kbY: -8, low: d.low, heavy: true, fx: FX[c.fx] || (wet ? 'splash' : null), noBlood: !!CX_CHAIN[c.fx] || wet || c.fx === 'splash' || c.fx === 'wave' || c.fx === 'storm', plant: c.fx === 'leaf' })
-                      : applyHit(f, opp, { dmg: d.dmg, hitstun: d.hitstun, blockstun: d.blockstun, kb: d.kb, kbY: d.kbY, low: d.low, heavy: d.heavy, fx: wet ? 'splash' : null, noBlood: wet });          if (r) { m.hit = true; if (c) chainBurst(f, opp, c, r); }
+                      : applyHit(f, opp, { dmg: d.dmg, hitstun: d.hitstun, blockstun: d.blockstun, kb: d.kb, kbY: d.kbY, low: d.low, heavy: d.heavy, fx: wet ? 'splash' : null, noBlood: wet, counter: !!d.counter });          if (r) { m.hit = true; if (c) chainBurst(f, opp, c, r); }
         }
       }
     },
@@ -1709,6 +1738,22 @@ function applyHit(att, def, h) {
   if (def.invuln > 0 || def.state === 'ko' || def.hp <= 0) return false;
   const dir = def.x >= att.x ? 1 : -1;  // push direction (away from attacker)
   const blocking = !h.unblockable && def.isBlocking() && (!h.low || def.crouching);
+  if (blocking && !h.counter && def.blockAge <= COUNTER_CFG.perfectWindow && def.perfectCd <= 0 && att !== def) {
+    // perfect block: BLOCK or back was pressed within the last few frames
+    def.blockAge = 999; def.perfectCd = COUNTER_CFG.cooldown;
+    def.blockstun = 0; def.counterWin = COUNTER_CFG.counterWindow; def.perfectFlash = 18;
+    def.vx = dir * (h.kb || 2) * 0.4;
+    def.meter = Math.min(CONFIG.METER_MAX, def.meter + 4);
+    if (att.hp > 0 && att.state !== 'ko' && !(att.move && att.move.def.armor && !(att.move.data && att.move.data.noArmor))) {
+      att.move = null; att.hitstun = Math.max(att.hitstun, COUNTER_CFG.attStun); att.state = 'hit'; att.vx = -dir * 2;
+    }
+    callout(def, 'Counter', { size: 40, dur: 60 });
+    for (let i = 0; i < 14; i++) spawnParticle({ x: def.x - dir * 22, y: def.centerY() + rand(-40, 20), vx: -dir * rand(2, 7), vy: rand(-6, 3), life: 18, size: rand(3, 6), color: pick(['#ffffff', '#7fffe0', '#ffe066']), type: 'spark' });
+    Sound.play('perfect');
+    game.hitstop = 8;
+    game.flash = Math.max(game.flash || 0, 4);
+    return 'block';
+  }
   if (blocking) {
     const chip = h.chip ? h.dmg * att.ch.power * CONFIG.CHIP : 0;
     def.hp = Math.max(1, def.hp - chip);
@@ -4482,7 +4527,7 @@ function moveListFor(i) {
   if (ch.finisher3) finishers.push({ label: 'FINISHER', name: ch.finisher3.name, motion: FN.headChop.motion, btn: FN.headChop.btn });
   else finishers.push({ label: 'ANYONE', name: FN.headChop.label, motion: FN.headChop.motion, btn: FN.headChop.btn });
   const combos = CONFIG.CHAINS.map((c, k) => ({ inputs: c, name: (ch.chains && ch.chains[k] || {}).name || c.join(' ') }));
-  return { ch, basics, specials, combos, ult: { name: ch.ult.name, btn: 'ULT', note: ch.bloomDef ? 'BLOOM: ULT AT FULL GROWTH' : '' }, finishers };
+  return { ch, basics, specials, combos, counter: ch.counter, ult: { name: ch.ult.name, btn: 'ULT', note: ch.bloomDef ? 'BLOOM: ULT AT FULL GROWTH' : '' }, finishers };
 }
 /** "↓ → + LP" (game notation, → = toward the opponent). Air versions get a prefix. */
 function specialInput(s, short) { return (s.air ? (short ? 'AIR ' : 'JUMP, THEN ') : '') + motionText(s.motion, s.btn); }
@@ -4566,7 +4611,8 @@ function drawMoveColumn(g, side, x, y, w, h) {
     L.basics.forEach((b, c) => txt(g, b.list.find((m) => m.btn === btn).name, cx + c * cw, yy, 15, '#fff', 'left', 0, cw - 4));
     yy += 15;
   }
-  txtC(g, 'BLOCK: HOLD \u2190 (AWAY)    LOW: HOLD \u2193\u2190', X, yy, 15, '#fff', 'left', 0, w - 20); yy += 17;
+  txtC(g, 'BLOCK: HOLD \u2190 OR BLOCK BTN.  LOW: + \u2193', X, yy, 15, '#fff', 'left', 0, w - 20); yy += 16;
+  if (L.counter) { txtC(g, 'COUNTER: ' + L.counter.name, X, yy, 15, '#7fffe0', 'left', 0, w - 20); yy += 16; }
   if (game.stageIdx === PLAT.stage && game.slab) { txtC(g, 'JUMP UP ONTO THE BALCONY, \u2193\u2193 TO DROP', X, yy - 2, 15, '#9be7ff', 'left', 0, w - 20); yy += 17; }
   head('SPECIAL MOVES', 'NOW FACING ' + (f.facing === 1 ? '\u2192' : '\u2190'));
   const stepY = L.specials.length > 6 ? 13 : 15;
@@ -4598,10 +4644,10 @@ function drawHelp(g, title, showButtons) {
   g.fillStyle = 'rgba(5,5,15,0.9)'; g.fillRect(0, 0, 960, 540);
   txt(g, title, 480, 28, 40, '#ffd23f', 'center', 4);
   const lines = [
-    ['P1 KEYS', 'WASD MOVE  F PUNCH  G KICK  R/T HEAVY  V ULT  M MOVES'],
-    ['P2 KEYS', 'ARROWS MOVE  K PUNCH  L KICK  I/O HEAVY  ; ULT'],
-    ['TOUCH', (DIRCTL.mode === 'arrows' ? 'LEFT: ARROWS (TWO AT ONCE = DIAGONAL)   RIGHT: LP HP LK HK + ULT' : 'LEFT: DRAG JOYSTICK   RIGHT: LP HP LK HK + ULT   MOVES BUTTON (TOP)')],
-    ['BASICS', 'HOLD AWAY TO BLOCK (+DOWN = LOW). \u2193 = LOW ATTACKS, JUMP = AIR ATTACKS.'],
+    ['P1 KEYS', 'WASD MOVE  F PUNCH  G KICK  R/T HEAVY  V ULT  C BLOCK  M MOVES'],
+    ['P2 KEYS', 'ARROWS MOVE  K PUNCH  L KICK  I/O HEAVY  ; ULT  J BLOCK'],
+    ['TOUCH', (DIRCTL.mode === 'arrows' ? 'LEFT: ARROWS (TWO AT ONCE = DIAGONAL)   RIGHT: LP HP LK HK + ULT + BLK' : 'LEFT: DRAG JOYSTICK   RIGHT: LP HP LK HK + ULT + BLK   MOVES BUTTON (TOP)')],
+    ['BASICS', 'HOLD AWAY OR BLOCK TO GUARD. DOWN = LOW BLOCK. PERFECT BLOCK = COUNTER.'],
   ];
   if (game.stageIdx === PLAT.stage && game.slab && game.fighters.length === 2) lines.push(['BALCONY', 'JUNGLE: JUMP UP ONTO THE BALCONY, \u2193\u2193 TO DROP. HEAVY HITS KNOCK FIGHTERS OFF.']);
   lines.push(['COMBOS', 'LP LP HP  /  LK LK HK  /  LP HP HK  (EACH HIT MUST CONNECT)']);
@@ -4612,7 +4658,7 @@ function drawHelp(g, title, showButtons) {
   txtC(g, 'SPECIAL MOVES  (\u2192 = toward opponent, \u2190 = away)', 480, 177, 20, '#ffd23f', 'center', 3);   // v8: a bit lower (controller lines above)
   {   // v7: one table for the whole roster - rows = inputs (shared by everyone), columns = fighters
     const NC = CHARACTERS.length, Ls = CHARACTERS.map((c, i) => moveListFor(i)), x0 = 16, inW = 118, cw = (928 - inW) / NC, top = 189;
-    const rowH = Object.keys(CONFIG.SPECIAL_MOTIONS).length > 5 ? 27 : 31;
+    const rowH = Object.keys(CONFIG.SPECIAL_MOTIONS).length > 5 ? 24 : 31;
     const rows = Object.keys(CONFIG.SPECIAL_MOTIONS).map((slot) => {
       const sm = CONFIG.SPECIAL_MOTIONS[slot];
       return { input: specialInput({ motion: sm.motion, btn: sm.btn }, true),
@@ -4620,6 +4666,7 @@ function drawHelp(g, title, showButtons) {
     });
     rows.push({ input: 'IN THE AIR', names: Ls.map((L) => { const q = L.specials.find((s) => s.air); return q ? q.name : ''; }), sub: Ls.map((L) => { const q = L.specials.find((s) => s.air); return q ? motionText(q.motion, q.btn) : ''; }) });
     rows.push({ input: 'ULT', names: Ls.map((L) => L.ult.name), col: '#ffd23f' });
+    rows.push({ input: 'COUNTER', names: Ls.map((L) => (L.counter || {}).short || (L.counter || {}).name || ''), col: '#7fffe0' });
     g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(x0, top, 928, 26 + rows.length * rowH);
     for (let i = 0; i < NC; i++) {
       const x = x0 + inW + i * cw, inMatch = game.fighters.some((f) => f.chIdx === i);
@@ -4633,7 +4680,7 @@ function drawHelp(g, title, showButtons) {
       txtC(g, r.input, x0 + 6, y + rowH / 2, 15, r.col || '#7ff', 'left', 0, inW - 8);
       r.names.forEach((nm, i) => {
         const lines = r.sub ? [nm] : wrapWords(nm, 15, cw - 8).slice(0, 2), x = x0 + inW + i * cw + cw / 2;
-        lines.forEach((ln, j) => txt(g, ln, x, y + rowH / 2 + (j - (lines.length - 1) / 2) * 15 - (r.sub ? 7 : 0), 15, r.col ? '#ffd23f' : '#fff', 'center', 0, cw - 6));
+        lines.forEach((ln, j) => txt(g, ln, x, y + rowH / 2 + (j - (lines.length - 1) / 2) * (r.input === 'COUNTER' ? 12 : 15) - (r.sub ? 7 : 0), 15, r.col ? '#ffd23f' : '#fff', 'center', 0, cw - 6));
         if (r.sub) txtC(g, r.sub[i], x, y + rowH / 2 + 8, 15, '#7ff', 'center', 0, cw - 6);
       });
     });
